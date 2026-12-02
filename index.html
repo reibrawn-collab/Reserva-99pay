@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>99Pay Investidor</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f2f4f7;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+padding:15px;
+}
+
+.card{
+background:#fff;
+border-radius:15px;
+padding:15px;
+margin-bottom:15px;
+box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+h1{
+margin:0;
+text-align:center;
+color:#00a650;
+}
+
+.valor{
+font-size:38px;
+font-weight:bold;
+text-align:center;
+color:#00a650;
+}
+
+.alerta{
+font-size:18px;
+font-weight:bold;
+text-align:center;
+}
+
+input,select{
+width:100%;
+padding:12px;
+border:1px solid #ccc;
+border-radius:8px;
+box-sizing:border-box;
+margin-top:5px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+margin-top:8px;
+font-size:16px;
+color:white;
+cursor:pointer;
+}
+
+.verde{background:#00a650;}
+.azul{background:#1976d2;}
+.laranja{background:#f57c00;}
+.vermelho{background:#d32f2f;}
+
+.progress{
+height:25px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.barra{
+height:100%;
+width:0%;
+background:#00a650;
+}
+
+.badge{
+display:inline-block;
+padding:6px 10px;
+border-radius:15px;
+background:#00a650;
+color:white;
+font-size:12px;
+margin:3px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td{
+padding:6px;
+border-bottom:1px solid #eee;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+<h1>💰 Reserva 99Pay</h1>
+</div>
+
+<div class="card">
+<div id="alerta" class="alerta"></div>
+</div>
+
+<div class="card">
+<p>Total Acumulado</p>
+<div id="total" class="valor">R$ 0,00</div>
+</div>
+
+<div class="card">
+<p>Meta Financeira</p>
+
+<select id="meta">
+<option value="1000">R$ 1.000</option>
+<option value="2500">R$ 2.500</option>
+<option value="5000" selected>R$ 5.000</option>
+<option value="10000">R$ 10.000</option>
+<option value="20000">R$ 20.000</option>
+</select>
+
+<div class="progress">
+<div id="barra" class="barra"></div>
+</div>
+
+<p id="faltam"></p>
+</div>
+
+<div class="card">
+
+<button class="verde" onclick="depositar50()">
+✅ Depositei R$ 50
+</button>
+
+<input id="valor" type="number" step="0.01" placeholder="Outro valor">
+
+<button class="azul" onclick="adicionarValor()">
+➕ Adicionar Valor
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>📈 Projeção</h3>
+
+<div id="projecao"></div>
+
+</div>
+
+<div class="card">
+
+<h3>🔥 Sequência</h3>
+
+<div id="sequencia"></div>
+
+</div>
+
+<div class="card">
+
+<h3>🏆 Conquistas</h3>
+
+<div id="conquistas"></div>
+
+</div>
+
+<div class="card">
+
+<h3>📋 Histórico</h3>
+
+<table id="historico"></table>
+
+</div>
+
+<div class="card">
+
+<button class="laranja" onclick="exportar()">
+📤 Exportar Backup
+</button>
+
+<button class="vermelho" onclick="limparTudo()">
+🗑 Limpar Tudo
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let dados =
+JSON.parse(localStorage.getItem("dados99")) || [];
+
+function salvar(){
+localStorage.setItem(
+"dados99",
+JSON.stringify(dados)
+);
+}
+
+function moeda(v){
+return v.toLocaleString(
+'pt-BR',
+{
+style:'currency',
+currency:'BRL'
+});
+}
+
+function depositar50(){
+
+dados.push({
+data:new Date().toLocaleDateString('pt-BR'),
+valor:50
+});
+
+salvar();
+atualizar();
+}
+
+function adicionarValor(){
+
+let valor =
+parseFloat(
+document.getElementById("valor").value
+);
+
+if(isNaN(valor)||valor<=0){
+alert("Informe um valor válido");
+return;
+}
+
+dados.push({
+data:new Date().toLocaleDateString('pt-BR'),
+valor:valor
+});
+
+document.getElementById("valor").value="";
+
+salvar();
+
+atualizar();
+}
+
+function excluir(indice){
+
+if(confirm("Excluir lançamento?")){
+
+dados.splice(indice,1);
+
+salvar();
+
+atualizar();
+}
+}
+
+function mensagemSemana(){
+
+let dia = new Date().getDay();
+
+let texto="";
+
+if(dia===1){
+texto="🔔 Faltam 2 dias para depositar R$ 50";
+}
+else if(dia===2){
+texto="🔔 Falta 1 dia para depositar R$ 50";
+}
+else if(dia===3){
+texto="✅ Hoje é dia de depositar R$ 50";
+}
+else{
+texto="💪 Continue firme na meta";
+}
+
+document.getElementById("alerta").innerHTML=texto;
+}
+
+function criarConquistas(total){
+
+let html="";
+
+if(total>=500){
+html+='<span class="badge">R$ 500</span>';
+}
+
+if(total>=1000){
+html+='<span class="badge">R$ 1.000</span>';
+}
+
+if(total>=2500){
+html+='<span class="badge">R$ 2.500</span>';
+}
+
+if(total>=5000){
+html+='<span class="badge">R$ 5.000</span>';
+}
+
+if(total>=10000){
+html+='<span class="badge">R$ 10.000</span>';
+}
+
+document.getElementById(
+"conquistas"
+).innerHTML=html || "Primeira conquista aguardando...";
+}
+
+function atualizar(){
+
+mensagemSemana();
+
+let total = 0;
+
+dados.forEach(x=>total+=x.valor);
+
+document.getElementById(
+"total"
+).innerHTML=moeda(total);
+
+let meta =
+Number(
+document.getElementById("meta").value
+);
+
+let falta = meta-total;
+
+if(falta<0){
+falta=0;
+}
+
+document.getElementById(
+"faltam"
+).innerHTML=
+"Faltam "+
+moeda(falta)+
+" para a meta.";
+
+let perc =
+(total/meta)*100;
+
+if(perc>100){
+perc=100;
+}
+
+document.getElementById(
+"barra"
+).style.width=
+perc+"%";
+
+let semanas=52;
+
+let previsto=
+total+
+(semanas*50);
+
+document.getElementById(
+"projecao"
+).innerHTML=
+"Se continuar colocando R$ 50 por semana, poderá chegar a aproximadamente <b>"+
+moeda(previsto)+
+"</b>.";
+
+document.getElementById(
+"sequencia"
+).innerHTML=
+dados.length+
+" depósitos registrados.";
+
+criarConquistas(total);
+
+let tabela =
+document.getElementById(
+"historico"
+);
+
+tabela.innerHTML="";
+
+dados.slice().reverse().forEach(
+(item,index)=>{
+
+let real =
+dados.length-1-index;
+
+let linha=
+`
+<tr>
+<td>${item.data}</td>
+<td>${moeda(item.valor)}</td>
+<td>
+<button
+style="background:red;width:auto;padding:4px 8px;"
+onclick="excluir(${real})">
+X
+</button>
+</td>
+</tr>
+`;
+
+tabela.innerHTML+=linha;
+});
+}
+
+function limparTudo(){
+
+if(confirm(
+"Apagar todos os dados?"
+)){
+
+dados=[];
+
+salvar();
+
+atualizar();
+}
+}
+
+function exportar(){
+
+let texto=
+JSON.stringify(dados);
+
+navigator.clipboard.writeText(texto);
+
+alert(
+"Backup copiado para a área de transferência."
+);
+}
+
+document
+.getElementById("meta")
+.addEventListener(
+"change",
+atualizar
+);
+
+atualizar();
+
+</script>
+
+</body>
+</html>
