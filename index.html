@@ -61,7 +61,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
 
     /* Lock Screen */
     #lockScreen {
@@ -97,7 +97,7 @@
       position: sticky; top: 0; z-index: 50;
     }
     .header-inner {
-      max-width: 1160px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1180px; margin: 0 auto; padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -190,6 +190,7 @@
     .gold-txt { color: var(--gold); }
     .pizza-txt { color: var(--pizza); }
     .purple-txt { color: var(--purple); }
+    .accent-txt { color: var(--accent); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -217,6 +218,7 @@
     .alert-box.show { display: flex; }
     .alert-win { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
     .alert-stop { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .alert-warn { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); }
 
     /* Tables */
     .table-wrap { overflow-x: auto; margin-top: 10px; }
@@ -254,6 +256,11 @@
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; margin-top: 12px;
     }
+    .chart-wrap {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 14px;
+    }
+    svg.banca-chart { width: 100%; height: 120px; display: block; }
   </style>
 </head>
 <body>
@@ -349,7 +356,7 @@
     </div>
 
     <div class="grid-2">
-      <!-- Lançamento Pizzaria com Baixa Automática e Perdas -->
+      <!-- Lançamento Pizzaria -->
       <div class="card">
         <div class="section-title"><span>🍕 Lançar Venda, Despesa ou Perda</span></div>
         <div class="chip-list">
@@ -457,13 +464,32 @@
         <button class="btn btn-pizza" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addPizzaOp()">Salvar Lançamento</button>
       </div>
 
-      <!-- Coluna Direita: Resumo por Categoria + Simulador de Combo & Permutas -->
+      <!-- Coluna Direita: Fechamento de Caixa + Despesas + Simulador + Permutas -->
       <div style="display:flex; flex-direction:column; gap:16px;">
         <div class="card">
           <div class="section-title">
-            <span>📊 Despesas por Categoria</span>
+            <span>💵 Fechamento & Conferência de Caixa</span>
             <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
           </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Troco Inicial (R$)</label>
+              <input type="number" id="cfgTrocoIni" step="1" value="50" onchange="saveCashCfg()">
+            </div>
+            <div class="field">
+              <label>Dinheiro Contado (R$)</label>
+              <input type="number" id="cfgDinheiroContado" step="1" placeholder="0.00" oninput="renderPizza()">
+            </div>
+            <div class="field">
+              <label>Gás/Energia Est. / Pizza (R$)</label>
+              <input type="number" id="cfgGasPerPizza" step="0.10" value="1.50" onchange="saveCashCfg()">
+            </div>
+          </div>
+          <div class="sim-box" id="cashCloseBox" style="font-size:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>📊 Despesas por Categoria</span></div>
           <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
@@ -492,16 +518,14 @@
           </div>
           <div class="sim-box">
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-              <span>CMV Estimado (Massa + Recheio + Emb.):</span>
+              <span>CMV Estimado (Massa + Recheio + Emb. + Gás):</span>
               <strong class="mono neg" id="simPzCmv">R$ 0,00</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
               <span>Lucro Bruto do Combo:</span>
               <strong class="mono pos" id="simPzLucro">R$ 0,00</strong>
             </div>
-            <div style="font-size:11px; color:var(--muted);" id="simPzBreakEven">
-              Comparativo vs. venda avulsa calculado com seu CMV atual.
-            </div>
+            <div style="font-size:11px; color:var(--muted);" id="simPzBreakEven"></div>
           </div>
         </div>
 
@@ -510,9 +534,7 @@
             <span>🤝 Controle de Permutas</span>
             <button class="btn btn-sm btn-warn" onclick="addOrUpdateBarter()">+ / Acertar Permuta</button>
           </div>
-          <div id="barterSummaryBox" style="font-size:12px; color:var(--muted);">
-            Nenhuma permuta ativa cadastrada.
-          </div>
+          <div id="barterSummaryBox" style="font-size:12px; color:var(--muted);"></div>
         </div>
       </div>
     </div>
@@ -556,6 +578,7 @@
   <!-- ================= ABA 2: ESTOQUE & FICHAS TÉCNICAS ================= -->
   <div id="tab-estoque" class="tab-content">
     <div id="stockAlertBox" class="alert-box alert-stop"></div>
+    <div id="stockExpiryBox" class="alert-box alert-warn"></div>
 
     <div class="kpi-grid">
       <div class="card">
@@ -566,7 +589,7 @@
       <div class="card">
         <div class="kpi-label">Alertas de Reposição</div>
         <div class="kpi-value mono neg" id="kpiStkLow">0</div>
-        <div class="kpi-sub">Itens acabando ou zerados</div>
+        <div class="kpi-sub" id="kpiStkExpSub">0 vencendo/vencidos</div>
       </div>
       <div class="card">
         <div class="kpi-label">Discos por Fornada</div>
@@ -581,11 +604,14 @@
     </div>
 
     <div class="grid-2">
-      <!-- Cadastrar Novo Insumo com Preço Pago -->
+      <!-- Cadastrar Novo Insumo com Validade -->
       <div class="card">
         <div class="section-title">
           <span>📦 Cadastrar Novo Insumo / Suprimento</span>
-          <button class="btn btn-sm" onclick="restoreDefaultCatalog()" title="Restaurar cardápio e fornada artesanal">🔄 Restaurar Padrão</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="copyShoppingList()">🛒 Lista de Compras</button>
+            <button class="btn btn-sm" onclick="restoreDefaultCatalog()" title="Restaurar cardápio e fornada artesanal">🔄 Padrão</button>
+          </div>
         </div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
@@ -615,15 +641,19 @@
             <label>Avisar Abaixo de (Mín.)</label>
             <input type="number" id="stkMin" step="0.1" placeholder="Ex: 1000">
           </div>
+          <div class="field">
+            <label>Validade (Opcional)</label>
+            <input type="date" id="stkExpiry">
+          </div>
         </div>
         <button class="btn btn-purple" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addStockItem()">Adicionar ao Estoque</button>
       </div>
 
-      <!-- Montar Ficha Técnica (Receita) -->
+      <!-- Montar Ficha Técnica -->
       <div class="card">
         <div class="section-title">
           <span>📋 Criar Nova Ficha Técnica (Sabor)</span>
-          <button class="btn btn-sm" onclick="prefillBaseDough()" title="Preencher automaticamente os ingredientes da fornada (1/4 G ou 1/8 B) + embalagem">+ Base Fornada (Disco)</button>
+          <button class="btn btn-sm" onclick="prefillBaseDough()">+ Base Fornada (Disco)</button>
         </div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
@@ -657,11 +687,15 @@
       </div>
     </div>
 
-    <!-- Tabela de Estoque Atual com Custo Unitário e Valor Total -->
+    <!-- Tabela de Estoque -->
     <div class="card" style="margin-bottom:16px;">
       <div class="section-title">
-        <span>🏭 Estoque, Ingredientes da Fornada & Suprimentos</span>
-        <span style="font-size:11px; color:var(--muted);">Fornada base: 1kg trigo • 300ml óleo • 10g fermento • 3 col. açúcar • 1 col. sal • 500ml água</span>
+        <span>🏭 Estoque, Validades, Ingredientes da Fornada & Suprimentos</span>
+        <select id="filterStockStatus" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderStock()">
+          <option value="ALL">Todos os Itens</option>
+          <option value="LOW">Baixo / Zerado</option>
+          <option value="EXPIRING">Vencendo / Vencidos</option>
+        </select>
       </div>
       <div class="table-wrap">
         <table>
@@ -669,6 +703,7 @@
             <tr>
               <th>Item / Suprimento</th>
               <th>Estoque Atual</th>
+              <th>Validade</th>
               <th>Custo Unit. / Ref.</th>
               <th>Total em Estoque</th>
               <th>Status</th>
@@ -680,7 +715,7 @@
       </div>
     </div>
 
-    <!-- Lista de Fichas Técnicas Cadastradas com Disco, Massa, Recheio e Margem -->
+    <!-- Fichas Técnicas -->
     <div class="card">
       <div class="section-title">
         <span>🍕 Fichas Técnicas — Disco + Ingredientes da Massa + Recheio</span>
@@ -721,6 +756,14 @@
       </div>
     </div>
 
+    <div class="chart-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px;">
+        <span>📈 Evolução da Banca (Operações Finalizadas)</span>
+        <span class="mono" id="chartMinMax"></span>
+      </div>
+      <svg id="bancaSvg" class="banca-chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <div class="section-title">
@@ -750,6 +793,7 @@
           <div class="stat-pill"><span>Padrão (1u)</span><strong class="mono pos" id="pillOne">R$ 3,00</strong></div>
           <div class="stat-pill"><span>Confiança (2u)</span><strong class="mono gold-txt" id="pillTwo">R$ 6,00</strong></div>
         </div>
+        <div id="strategySummary" style="margin-top:12px; font-size:11px; color:var(--muted);"></div>
       </div>
 
       <div class="card">
@@ -758,6 +802,15 @@
           <div class="field" style="grid-column: span 2;">
             <label>Partida / Evento</label>
             <input type="text" id="betJogo" placeholder="Ex: Grêmio x Internacional">
+          </div>
+          <div class="field">
+            <label>Estratégia</label>
+            <select id="betEstrategia">
+              <option value="Over Gols">Over Gols</option>
+              <option value="Simples">Simples</option>
+              <option value="Múltipla">Múltipla</option>
+              <option value="Ao Vivo">Ao Vivo</option>
+            </select>
           </div>
           <div class="field">
             <label>Mercado</label>
@@ -787,19 +840,25 @@
     <div class="card">
       <div class="section-title">
         <span>📋 Diário de Operações</span>
-        <select id="filterBet" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderBanca()">
-          <option value="ALL">Todos</option>
-          <option value="GREEN">Greens</option>
-          <option value="RED">Reds</option>
-          <option value="PENDING">Pendentes</option>
-        </select>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="filterBetPeriod" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderBanca()">
+            <option value="ALL">Todo o Histórico</option>
+            <option value="TODAY">Somente Hoje</option>
+          </select>
+          <select id="filterBet" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderBanca()">
+            <option value="ALL">Todos os Status</option>
+            <option value="GREEN">Greens</option>
+            <option value="RED">Reds</option>
+            <option value="PENDING">Pendentes</option>
+          </select>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Data</th>
-              <th>Jogo / Mercado</th>
+              <th>Jogo / Estratégia</th>
               <th>Odd</th>
               <th>Stake</th>
               <th>Retorno</th>
@@ -815,6 +874,8 @@
 
   <!-- ================= ABA 4: COFRINHO 99PAY ================= -->
   <div id="tab-99pay" class="tab-content">
+    <div id="aporteAlert99" class="alert-box alert-warn"></div>
+
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Saldo Total 99Pay</div>
@@ -886,7 +947,7 @@
       </div>
 
       <div class="card">
-        <div class="section-title"><span>🧮 Simulador de Crescimento 99Pay</span></div>
+        <div class="section-title"><span>🧮 Simulador & Comparação 99Pay</span></div>
         <div class="form-grid">
           <div class="field">
             <label>Aporte Mensal Extra (R$)</label>
@@ -902,9 +963,7 @@
           <div class="stat-pill"><span>Juros Ganhos</span><strong class="mono pos" id="sim99Juros">+ R$ 0,00</strong></div>
           <div class="stat-pill"><span>Saldo Final</span><strong class="mono gold-txt" id="sim99Final">R$ 0,00</strong></div>
         </div>
-        <p style="font-size:11px; color:var(--muted); margin-top:12px;">
-          Cálculo baseado na taxa CDI atual de <strong>13,65% a.a.</strong> respeitando o teto de R$ 5.000 na faixa promocional e 80% do CDI no excedente.
-        </p>
+        <div id="comp99Box" style="font-size:11px; color:var(--muted); margin-top:10px;"></div>
       </div>
     </div>
 
@@ -929,6 +988,8 @@
 
   <!-- ================= ABA 5: FIIS & AÇÕES ================= -->
   <div id="tab-invest" class="tab-content">
+    <div id="rebalanceAlert" class="alert-box alert-warn"></div>
+
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Patrimônio B3</div>
@@ -936,20 +997,50 @@
         <div class="kpi-sub" id="kpiQtdAtivos">0 ativos na carteira</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Dividendos / Mês</div>
+        <div class="kpi-label">Dividendos / Mês (Est.)</div>
         <div class="kpi-value mono pos" id="kpiDivMes">R$ 0,00</div>
         <div class="kpi-sub" id="kpiYieldMedio">DY médio: 0.0% a.a.</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Renda Anual Est.</div>
-        <div class="kpi-value mono pos" id="kpiDivAno">R$ 0,00</div>
-        <div class="kpi-sub">Proventos projetados</div>
+        <div class="kpi-label">Recebidos de Fato</div>
+        <div class="kpi-value mono gold-txt" id="kpiDivReal">R$ 0,00</div>
+        <div class="kpi-sub">Proventos lançados</div>
       </div>
       <div class="card">
         <div class="kpi-label">Divisão FIIs / Ações</div>
         <div class="kpi-value mono" id="kpiSplit">0% / 0%</div>
-        <div class="kpi-sub">Equilíbrio da carteira</div>
+        <div class="kpi-sub" id="kpiTargetSplit">Alvo: 60% / 40%</div>
       </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-title">
+        <span>🎯 Meta de Renda Passiva Mensal & Alvo de Carteira</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Meta Dividendo / Mês (R$)</label>
+          <input type="number" id="cfgMetaDivMes" step="25" value="200" onchange="saveInvestCfg()">
+        </div>
+        <div class="field">
+          <label>Alvo FIIs (%)</label>
+          <input type="number" id="cfgAlvoFii" min="0" max="100" step="5" value="60" onchange="saveInvestCfg()">
+        </div>
+        <div class="field">
+          <label>Registrar Dividendo Recebido (R$)</label>
+          <input type="number" id="divRealValor" step="0.01" placeholder="Ex: 12.50">
+        </div>
+        <div class="field">
+          <label>Ativo / Observação</label>
+          <input type="text" id="divRealDesc" placeholder="Ex: MXRF11 / BBAS3">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-sm btn-primary" onclick="addRealDividend()">+ Lançar Dividendo Recebido</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressDiv" style="width:0%"></div></div>
+      <div id="divGoalInfo" style="font-size:11px; color:var(--muted);"></div>
+      <div id="divRealList" style="margin-top:8px; font-size:11px;"></div>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
@@ -1016,11 +1107,9 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'king_ventura_gestao_pro_v14';
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v15';
   const CDI_ANUAL = 0.1365;
 
-  // Fornada base: 1kg trigo (1000g), 300ml óleo, 10g fermento, 3 colheres açúcar, 1 colher sal (+ 500ml água fora do estoque)
-  // Grande 35cm = 4 discos de ~400g por fornada (1/4 de cada ingrediente)
   const DOUGH_G = [
     { stockId: 'stk_trigo', qtd: 250, isDough: true },
     { stockId: 'stk_oleo', qtd: 75, isDough: true },
@@ -1030,7 +1119,6 @@
     { stockId: 'stk_emb_g', qtd: 1, isDough: false }
   ];
 
-  // Brotinho 25cm = 8 discos de ~200g por fornada (1/8 de cada ingrediente)
   const DOUGH_B = [
     { stockId: 'stk_trigo', qtd: 125, isDough: true },
     { stockId: 'stk_oleo', qtd: 37.5, isDough: true },
@@ -1041,257 +1129,136 @@
   ];
 
   const DEFAULT_STOCK = [
-    { id: 'stk_trigo', nome: 'Farinha de Trigo (Fornada)', un: 'g', qtd: 5000, min: 1000, unitCost: 0.0048 },
-    { id: 'stk_oleo', nome: 'Óleo de Soja (Fornada)', un: 'ml', qtd: 1800, min: 300, unitCost: 0.0085 },
-    { id: 'stk_fermento', nome: 'Fermento Biológico Seco (Fornada)', un: 'g', qtd: 100, min: 20, unitCost: 0.065 },
-    { id: 'stk_acucar', nome: 'Açúcar (Fornada)', un: 'colher', qtd: 30, min: 6, unitCost: 0.15 },
-    { id: 'stk_sal', nome: 'Sal (Fornada)', un: 'colher', qtd: 20, min: 4, unitCost: 0.10 },
-    { id: 'stk_emb_g', nome: 'Embalagem Grande 35cm', un: 'un', qtd: 25, min: 6, unitCost: 2.40 },
-    { id: 'stk_emb_b', nome: 'Embalagem Brotinho 25cm', un: 'un', qtd: 30, min: 8, unitCost: 1.60 },
-    { id: 'stk_sacola_plast', nome: 'Sacolas Plásticas Delivery', un: 'un', qtd: 100, min: 25, unitCost: 0.15 },
-    { id: 'stk_plast_filme', nome: 'Plástico Filme / Saquinhos Molho', un: 'pct', qtd: 5, min: 2, unitCost: 8.50 },
-    { id: 'stk_saco_lixo', nome: 'Sacos de Lixo (Rolo/Pct)', un: 'rolo', qtd: 4, min: 1, unitCost: 9.00 },
-    { id: 'stk_limpeza', nome: 'Kit Limpeza (Detergente / Desinfetante)', un: 'un', qtd: 6, min: 2, unitCost: 4.50 },
-    { id: 'stk_coca_2l', nome: 'Coca-Cola 2 Litros', un: 'un', qtd: 12, min: 3, unitCost: 9.50, sellPrice: 16.00 },
-    { id: 'stk_guarana_1l', nome: 'Guaraná Antarctica 1 Litro', un: 'un', qtd: 12, min: 3, unitCost: 5.50, sellPrice: 10.00 },
-    { id: 'stk_coca_lata', nome: 'Coca-Cola Lata 310ml', un: 'un', qtd: 24, min: 6, unitCost: 3.10, sellPrice: 6.00 },
-    { id: 'stk_fanta_lata', nome: 'Fanta Lata 310ml', un: 'un', qtd: 18, min: 5, unitCost: 2.90, sellPrice: 6.00 },
-    { id: 'stk_guarana_lata', nome: 'Guaraná Antarctica Lata 310ml', un: 'un', qtd: 18, min: 5, unitCost: 2.90, sellPrice: 6.00 },
-    { id: 'stk_molho', nome: 'Molho de Tomate', un: 'ml', qtd: 3000, min: 500, unitCost: 0.008 },
-    { id: 'stk_mussarela', nome: 'Muçarela', un: 'g', qtd: 5000, min: 1000, unitCost: 0.032 },
-    { id: 'stk_catupiry', nome: 'Catupiry (Borda + Cobertura)', un: 'g', qtd: 3500, min: 700, unitCost: 0.018 },
-    { id: 'stk_calabresa', nome: 'Calabresa', un: 'g', qtd: 3000, min: 600, unitCost: 0.022 },
-    { id: 'stk_presunto', nome: 'Presunto', un: 'g', qtd: 2500, min: 500, unitCost: 0.020 },
-    { id: 'stk_frango', nome: 'Frango Desfiado', un: 'g', qtd: 2500, min: 500, unitCost: 0.024 },
-    { id: 'stk_lombinho', nome: 'Lombinho', un: 'g', qtd: 1500, min: 400, unitCost: 0.028 },
-    { id: 'stk_bacon', nome: 'Bacon', un: 'g', qtd: 1500, min: 400, unitCost: 0.034 },
-    { id: 'stk_cebola', nome: 'Cebola', un: 'g', qtd: 2000, min: 400, unitCost: 0.005 },
-    { id: 'stk_milho', nome: 'Milho Verde', un: 'g', qtd: 1500, min: 300, unitCost: 0.012 },
-    { id: 'stk_ervilha', nome: 'Ervilha', un: 'g', qtd: 1200, min: 300, unitCost: 0.012 },
-    { id: 'stk_tomate', nome: 'Tomate', un: 'g', qtd: 1500, min: 300, unitCost: 0.007 },
-    { id: 'stk_creme_leite', nome: 'Creme de Leite', un: 'g', qtd: 1500, min: 300, unitCost: 0.015 },
-    { id: 'stk_molho_pimenta', nome: 'Molho de Pimenta', un: 'ml', qtd: 500, min: 100, unitCost: 0.015 },
-    { id: 'stk_azeitona', nome: 'Azeitonas', un: 'un', qtd: 150, min: 30, unitCost: 0.12 },
-    { id: 'stk_oregano', nome: 'Orégano', un: 'g', qtd: 300, min: 50, unitCost: 0.04 }
+    { id: 'stk_trigo', nome: 'Farinha de Trigo (Fornada)', un: 'g', qtd: 5000, min: 1000, unitCost: 0.0048, expiry: '' },
+    { id: 'stk_oleo', nome: 'Óleo de Soja (Fornada)', un: 'ml', qtd: 1800, min: 300, unitCost: 0.0085, expiry: '' },
+    { id: 'stk_fermento', nome: 'Fermento Biológico Seco (Fornada)', un: 'g', qtd: 100, min: 20, unitCost: 0.065, expiry: '' },
+    { id: 'stk_acucar', nome: 'Açúcar (Fornada)', un: 'colher', qtd: 30, min: 6, unitCost: 0.15, expiry: '' },
+    { id: 'stk_sal', nome: 'Sal (Fornada)', un: 'colher', qtd: 20, min: 4, unitCost: 0.10, expiry: '' },
+    { id: 'stk_emb_g', nome: 'Embalagem Grande 35cm', un: 'un', qtd: 25, min: 6, unitCost: 2.40, expiry: '' },
+    { id: 'stk_emb_b', nome: 'Embalagem Brotinho 25cm', un: 'un', qtd: 30, min: 8, unitCost: 1.60, expiry: '' },
+    { id: 'stk_sacola_plast', nome: 'Sacolas Plásticas Delivery', un: 'un', qtd: 100, min: 25, unitCost: 0.15, expiry: '' },
+    { id: 'stk_plast_filme', nome: 'Plástico Filme / Saquinhos Molho', un: 'pct', qtd: 5, min: 2, unitCost: 8.50, expiry: '' },
+    { id: 'stk_saco_lixo', nome: 'Sacos de Lixo (Rolo/Pct)', un: 'rolo', qtd: 4, min: 1, unitCost: 9.00, expiry: '' },
+    { id: 'stk_limpeza', nome: 'Kit Limpeza (Detergente / Desinfetante)', un: 'un', qtd: 6, min: 2, unitCost: 4.50, expiry: '' },
+    { id: 'stk_coca_2l', nome: 'Coca-Cola 2 Litros', un: 'un', qtd: 12, min: 3, unitCost: 9.50, sellPrice: 16.00, expiry: '' },
+    { id: 'stk_guarana_1l', nome: 'Guaraná Antarctica 1 Litro', un: 'un', qtd: 12, min: 3, unitCost: 5.50, sellPrice: 10.00, expiry: '' },
+    { id: 'stk_coca_lata', nome: 'Coca-Cola Lata 310ml', un: 'un', qtd: 24, min: 6, unitCost: 3.10, sellPrice: 6.00, expiry: '' },
+    { id: 'stk_fanta_lata', nome: 'Fanta Lata 310ml', un: 'un', qtd: 18, min: 5, unitCost: 2.90, sellPrice: 6.00, expiry: '' },
+    { id: 'stk_guarana_lata', nome: 'Guaraná Antarctica Lata 310ml', un: 'un', qtd: 18, min: 5, unitCost: 2.90, sellPrice: 6.00, expiry: '' },
+    { id: 'stk_molho', nome: 'Molho de Tomate', un: 'ml', qtd: 3000, min: 500, unitCost: 0.008, expiry: '' },
+    { id: 'stk_mussarela', nome: 'Muçarela', un: 'g', qtd: 5000, min: 1000, unitCost: 0.032, expiry: '' },
+    { id: 'stk_catupiry', nome: 'Catupiry (Borda + Cobertura)', un: 'g', qtd: 3500, min: 700, unitCost: 0.018, expiry: '' },
+    { id: 'stk_calabresa', nome: 'Calabresa', un: 'g', qtd: 3000, min: 600, unitCost: 0.022, expiry: '' },
+    { id: 'stk_presunto', nome: 'Presunto', un: 'g', qtd: 2500, min: 500, unitCost: 0.020, expiry: '' },
+    { id: 'stk_frango', nome: 'Frango Desfiado', un: 'g', qtd: 2500, min: 500, unitCost: 0.024, expiry: '' },
+    { id: 'stk_lombinho', nome: 'Lombinho', un: 'g', qtd: 1500, min: 400, unitCost: 0.028, expiry: '' },
+    { id: 'stk_bacon', nome: 'Bacon', un: 'g', qtd: 1500, min: 400, unitCost: 0.034, expiry: '' },
+    { id: 'stk_cebola', nome: 'Cebola', un: 'g', qtd: 2000, min: 400, unitCost: 0.005, expiry: '' },
+    { id: 'stk_milho', nome: 'Milho Verde', un: 'g', qtd: 1500, min: 300, unitCost: 0.012, expiry: '' },
+    { id: 'stk_ervilha', nome: 'Ervilha', un: 'g', qtd: 1200, min: 300, unitCost: 0.012, expiry: '' },
+    { id: 'stk_tomate', nome: 'Tomate', un: 'g', qtd: 1500, min: 300, unitCost: 0.007, expiry: '' },
+    { id: 'stk_creme_leite', nome: 'Creme de Leite', un: 'g', qtd: 1500, min: 300, unitCost: 0.015, expiry: '' },
+    { id: 'stk_molho_pimenta', nome: 'Molho de Pimenta', un: 'ml', qtd: 500, min: 100, unitCost: 0.015, expiry: '' },
+    { id: 'stk_azeitona', nome: 'Azeitonas', un: 'un', qtd: 150, min: 30, unitCost: 0.12, expiry: '' },
+    { id: 'stk_oregano', nome: 'Orégano', un: 'g', qtd: 300, min: 50, unitCost: 0.04, expiry: '' }
   ];
 
   const DEFAULT_RECIPES = [
     {
       id: 'g_mucarela', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Muçarela',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 300 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 300 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_calabresa', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Calabresa',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 200 },
-        { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 200 }, { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_catupiry', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Catupiry',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 330 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 330 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_presunto', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Presunto',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 200 },
-        { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 200 }, { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_presunto_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Presunto com Catupiry',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 180 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 180 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_calabresa_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Calabresa com Catupiry',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 180 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 180 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_frango_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Frango com Catupiry',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 200 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 200 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_brasileira', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Brasileira',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_milho', qtd: 80 },
-        { stockId: 'stk_ervilha', qtd: 80 }, { stockId: 'stk_cebola', qtd: 80 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_milho', qtd: 80 }, { stockId: 'stk_ervilha', qtd: 80 }, { stockId: 'stk_cebola', qtd: 80 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_cremosa', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Cremosa',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_creme_leite', qtd: 100 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_creme_leite', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_lombo_creme', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Lombo ao Creme',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_lombinho', qtd: 180 },
-        { stockId: 'stk_creme_leite', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_lombinho', qtd: 180 }, { stockId: 'stk_creme_leite', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'g_frango_milho', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Frango com Milho e Tomate',
-      items: [
-        ...DOUGH_G,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 180 },
-        { stockId: 'stk_milho', qtd: 80 }, { stockId: 'stk_tomate', qtd: 80 },
-        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
-      ]
+      items: [...DOUGH_G, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 }, { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 180 }, { stockId: 'stk_milho', qtd: 80 }, { stockId: 'stk_tomate', qtd: 80 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }]
     },
     {
       id: 'b_mucarela', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 15.00, nome: 'Brotinho 25cm • Muçarela',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 150 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 150 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_calabresa', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Calabresa',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 100 },
-        { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 100 }, { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_catupiry', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Catupiry',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 180 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 180 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_calabresa_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Calabresa com Catupiry',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 90 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 90 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_frango_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Frango com Catupiry',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 100 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_presunto', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Presunto',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 100 },
-        { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 100 }, { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_presunto_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Presunto com Catupiry',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 90 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 90 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_brasileira', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Brasileira',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_milho', qtd: 45 },
-        { stockId: 'stk_ervilha', qtd: 45 }, { stockId: 'stk_cebola', qtd: 40 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_milho', qtd: 45 }, { stockId: 'stk_ervilha', qtd: 45 }, { stockId: 'stk_cebola', qtd: 40 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_frango_milho', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Frango com Milho e Tomate',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 90 },
-        { stockId: 'stk_milho', qtd: 45 }, { stockId: 'stk_tomate', qtd: 45 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 90 }, { stockId: 'stk_milho', qtd: 45 }, { stockId: 'stk_tomate', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_baiana', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Baiana',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 80 },
-        { stockId: 'stk_bacon', qtd: 50 }, { stockId: 'stk_molho_pimenta', qtd: 10 },
-        { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 80 }, { stockId: 'stk_bacon', qtd: 50 }, { stockId: 'stk_molho_pimenta', qtd: 10 }, { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_bacon', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Bacon',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_bacon', qtd: 100 },
-        { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_bacon', qtd: 100 }, { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_cremosa', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Cremosa',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_creme_leite', qtd: 60 },
-        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_creme_leite', qtd: 60 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     },
     {
       id: 'b_lombo_creme', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Lombo ao Creme',
-      items: [
-        ...DOUGH_B,
-        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
-        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_lombinho', qtd: 90 },
-        { stockId: 'stk_creme_leite', qtd: 60 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
-      ]
+      items: [...DOUGH_B, { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 }, { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_lombinho', qtd: 90 }, { stockId: 'stk_creme_leite', qtd: 60 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }]
     }
   ];
 
@@ -1303,6 +1270,7 @@
     stock: JSON.parse(JSON.stringify(DEFAULT_STOCK)),
     recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)),
     pizzaOps: [],
+    cashCfg: { trocoIni: 50, gasPerPizza: 1.50 },
     barter: { partner: '', total: 0, used: 0 },
     bancaIni: 100,
     stakePct: 3,
@@ -1310,6 +1278,7 @@
     stopDia: 6,
     bets: [],
     pay99: { modo: 1.10, meta: 5000, ops: [] },
+    investCfg: { metaDivMes: 200, alvoFii: 60, realDivs: [] },
     assets: []
   };
 
@@ -1322,20 +1291,26 @@
           ...state,
           ...parsed,
           security: { ...state.security, ...(parsed.security || {}) },
+          cashCfg: { ...state.cashCfg, ...(parsed.cashCfg || {}) },
           barter: { ...state.barter, ...(parsed.barter || {}) },
-          pay99: { ...state.pay99, ...(parsed.pay99 || {}) }
+          pay99: { ...state.pay99, ...(parsed.pay99 || {}) },
+          investCfg: { ...state.investCfg, ...(parsed.investCfg || {}) }
         };
       } catch (e) {}
     }
     document.documentElement.setAttribute('data-theme', state.theme || 'dark');
     document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Escuro' : '☀️ Claro';
     document.getElementById('pzData').value = todayISO();
+    document.getElementById('cfgTrocoIni').value = state.cashCfg.trocoIni;
+    document.getElementById('cfgGasPerPizza').value = state.cashCfg.gasPerPizza;
     document.getElementById('cfgBancaIni').value = state.bancaIni;
     document.getElementById('cfgStakePct').value = state.stakePct;
     document.getElementById('cfgMetaDia').value = state.metaDia;
     document.getElementById('cfgStopDia').value = state.stopDia;
     document.getElementById('cfg99Modo').value = state.pay99.modo;
     document.getElementById('cfg99Meta').value = state.pay99.meta;
+    document.getElementById('cfgMetaDivMes').value = state.investCfg.metaDivMes;
+    document.getElementById('cfgAlvoFii').value = state.investCfg.alvoFii;
 
     initLockScreen();
     renderAll();
@@ -1345,12 +1320,11 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  /* ===== SEGURANÇA / PIN ===== */
+  /* ===== PIN ===== */
   function initLockScreen() {
     const lock = document.getElementById('lockScreen');
     const createBox = document.getElementById('lockCreateBox');
     const loginBox = document.getElementById('lockLoginBox');
-
     if (!state.security.pin) {
       lock.classList.remove('hidden');
       createBox.style.display = 'block';
@@ -1369,7 +1343,7 @@
     const pin = document.getElementById('newPinInput').value.trim();
     const rec = document.getElementById('newRecoveryInput').value.trim();
     if (pin.length < 4) return alert('Escolha um PIN de pelo menos 4 números.');
-    if (!rec) return alert('Preencha a palavra de segurança para recuperação.');
+    if (!rec) return alert('Preencha a palavra de segurança.');
     state.security.pin = pin;
     state.security.recovery = rec.toLowerCase();
     saveState();
@@ -1384,18 +1358,15 @@
       document.getElementById('loginPinInput').value = '';
       document.getElementById('lockScreen').classList.add('hidden');
     } else {
-      alert('Senha incorreta! Tente novamente.');
+      alert('Senha incorreta!');
       document.getElementById('loginPinInput').value = '';
     }
   }
 
-  function lockNow() {
-    sessionStorage.removeItem('kv_unlocked');
-    initLockScreen();
-  }
+  function lockNow() { sessionStorage.removeItem('kv_unlocked'); initLockScreen(); }
 
   function recoverPin() {
-    const ans = prompt('Digite sua palavra de segurança cadastrada:');
+    const ans = prompt('Digite sua palavra de segurança:');
     if (!ans) return;
     if (ans.trim().toLowerCase() === state.security.recovery) {
       const novo = prompt('Palavra correta! Digite o novo PIN (mínimo 4 dígitos):');
@@ -1404,28 +1375,24 @@
         saveState();
         sessionStorage.setItem('kv_unlocked', '1');
         document.getElementById('lockScreen').classList.add('hidden');
-        alert('Senha atualizada com sucesso!');
+        alert('Senha atualizada!');
       }
-    } else {
-      alert('Palavra de segurança incorreta.');
-    }
+    } else alert('Palavra incorreta.');
   }
 
   function changePinPrompt() {
-    const atual = prompt('Digite o PIN atual:');
-    if (atual !== state.security.pin) return alert('PIN atual incorreto.');
-    const novo = prompt('Digite o novo PIN (mínimo 4 dígitos):');
+    const atual = prompt('PIN atual:');
+    if (atual !== state.security.pin) return alert('PIN incorreto.');
+    const novo = prompt('Novo PIN (mínimo 4 dígitos):');
     if (novo && novo.trim().length >= 4) {
       state.security.pin = novo.trim();
       saveState();
-      alert('PIN alterado com sucesso!');
+      alert('PIN alterado!');
     }
   }
 
   /* ===== UTILITÁRIOS ===== */
-  function fmtBRL(v) {
-    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
+  function fmtBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
   function formatUnitCostLabel(item) {
     const uc = Number(item.unitCost || 0);
@@ -1437,10 +1404,11 @@
 
   function calcRecipeCost(recipe) {
     if (!recipe || !recipe.items) return 0;
-    return recipe.items.reduce((sum, it) => {
+    const ingCost = recipe.items.reduce((sum, it) => {
       const stk = state.stock.find(s => s.id === it.stockId);
       return sum + (stk ? (stk.unitCost || 0) * it.qtd : 0);
     }, 0);
+    return ingCost + (Number(state.cashCfg.gasPerPizza) || 0);
   }
 
   function calcDoughCost(recipe) {
@@ -1453,18 +1421,21 @@
     }, 0);
   }
 
-  function todayStr() {
-    return new Date().toLocaleDateString('pt-BR');
-  }
-
-  function todayISO() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
+  function todayStr() { return new Date().toLocaleDateString('pt-BR'); }
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
   function fmtISODate(iso) {
-    if (!iso) return todayStr();
+    if (!iso) return '-';
     const p = iso.split('-');
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+  }
+
+  function getExpiryStatus(expiry) {
+    if (!expiry) return { code: 'NONE', label: '-' };
+    const hoje = todayISO();
+    const d7 = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (expiry < hoje) return { code: 'EXPIRED', label: `Vencido (${fmtISODate(expiry)})` };
+    if (expiry <= d7) return { code: 'SOON', label: `Vence em breve (${fmtISODate(expiry)})` };
+    return { code: 'OK', label: fmtISODate(expiry) };
   }
 
   function toggleTheme() {
@@ -1477,6 +1448,7 @@
   function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
+    if (name === 'banca') renderBancaChart();
   }
 
   function copyDailySummary() {
@@ -1503,23 +1475,16 @@
       `📦 Estoque baixo: ${low}`
     ].join('\n');
 
-    navigator.clipboard?.writeText(txt).then(() => {
-      alert('Resumo copiado para a área de transferência! Pronto para colar no WhatsApp.');
-    }).catch(() => {
-      prompt('Copie o resumo abaixo:', txt);
-    });
+    navigator.clipboard?.writeText(txt).then(() => alert('Resumo copiado!')).catch(() => prompt('Copie:', txt));
   }
 
   /* ===== ESTOQUE & FICHAS TÉCNICAS ===== */
   function restoreDefaultCatalog() {
-    if (!confirm('Deseja restaurar os 32 itens de estoque (com a fornada de 1kg trigo, 300ml óleo, 10g fermento, 3 col. açúcar e 1 col. sal) e os 24 sabores oficiais?')) return;
+    if (!confirm('Restaurar os 32 itens de estoque e os 24 sabores oficiais?')) return;
     state.stock = JSON.parse(JSON.stringify(DEFAULT_STOCK));
     state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
     saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
-    alert('Cardápio, fornada artesanal, bebidas e embalagens restaurados!');
+    renderStock(); renderPizza(); renderComboSim();
   }
 
   function addStockItem() {
@@ -1528,108 +1493,91 @@
     const qtd = parseFloat(document.getElementById('stkQtd').value) || 0;
     const totalPaid = parseFloat(document.getElementById('stkTotalPaid').value) || 0;
     const min = parseFloat(document.getElementById('stkMin').value) || 0;
-
-    if (!nome) return alert('Informe o nome do produto, embalagem ou suprimento.');
-
+    const expiry = document.getElementById('stkExpiry').value || '';
+    if (!nome) return alert('Informe o nome do item.');
     const unitCost = (qtd > 0 && totalPaid > 0) ? (totalPaid / qtd) : 0;
-
-    state.stock.push({ id: 'stk_' + Date.now(), nome, un, qtd, min, unitCost });
-    document.getElementById('stkNome').value = '';
-    document.getElementById('stkQtd').value = '';
-    document.getElementById('stkTotalPaid').value = '';
-    document.getElementById('stkMin').value = '';
+    state.stock.push({ id: 'stk_' + Date.now(), nome, un, qtd, min, unitCost, expiry });
+    ['stkNome','stkQtd','stkTotalPaid','stkMin','stkExpiry'].forEach(id => document.getElementById(id).value = '');
     saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    renderStock(); renderPizza(); renderComboSim();
+  }
+
+  function copyShoppingList() {
+    const low = getLowStockItems();
+    const exp = state.stock.filter(s => ['EXPIRED','SOON'].includes(getExpiryStatus(s.expiry).code));
+    if (!low.length && !exp.length) return alert('Nenhum item abaixo do mínimo ou vencendo no momento!');
+    const lines = ['🛒 *Lista de Compras / Atenção — King Ventura*'];
+    if (low.length) {
+      lines.push('*Reposição necessária:*');
+      low.forEach(s => {
+        const sug = Math.max(s.min * 2 - s.qtd, s.min || 1);
+        lines.push(`• ${s.nome}: atual ${s.qtd}${s.un} (mín ${s.min}${s.un}) → repor ~${+sug.toFixed(1)}${s.un}`);
+      });
+    }
+    if (exp.length) {
+      lines.push('*Validade próxima/vencida:*');
+      exp.forEach(s => lines.push(`• ${s.nome}: ${getExpiryStatus(s.expiry).label}`));
+    }
+    const text = lines.join('\n');
+    navigator.clipboard?.writeText(text).then(() => alert('Lista de compras copiada!')).catch(() => prompt('Copie:', text));
   }
 
   function replenishStock(id) {
     const item = state.stock.find(s => s.id === id);
     if (!item) return;
-    const addStr = prompt(`Repor estoque de "${item.nome}" (Atual: ${item.qtd} ${item.un}).\n1) Quanto deseja SOMAR ao estoque (em ${item.un})?`);
-    const addVal = parseFloat(addStr);
+    const addVal = parseFloat(prompt(`Repor "${item.nome}" (Atual: ${item.qtd} ${item.un}).\nQuanto SOMAR?`));
     if (!addVal || addVal <= 0) return;
-
-    const paidStr = prompt(`2) Quanto você PAGOU no total por esses ${addVal} ${item.un} (em R$)?\n(Deixe 0 para manter o custo atual de ${formatUnitCostLabel(item)})`, '0');
-    const paidVal = parseFloat(paidStr) || 0;
-
+    const paidVal = parseFloat(prompt(`Quanto PAGOU no total por esses ${addVal} ${item.un} (R$)?`, '0')) || 0;
+    const newExp = prompt('Nova validade (AAAA-MM-DD, opcional):', item.expiry || '');
     const oldTotalValue = item.qtd * (item.unitCost || 0);
     const newQtd = +(item.qtd + addVal).toFixed(3);
-
-    if (paidVal > 0 && newQtd > 0) {
-      item.unitCost = (oldTotalValue + paidVal) / newQtd;
-    }
-
+    if (paidVal > 0 && newQtd > 0) item.unitCost = (oldTotalValue + paidVal) / newQtd;
     item.qtd = newQtd;
+    if (newExp !== null) item.expiry = newExp.trim();
     saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    renderStock(); renderPizza(); renderComboSim();
   }
 
   function editStockExact(id) {
     const item = state.stock.find(s => s.id === id);
     if (!item) return;
-    const newStr = prompt(`1) Ajustar saldo exato de "${item.nome}" (em ${item.un}):`, item.qtd);
+    const newStr = prompt(`Saldo exato de "${item.nome}" (${item.un}):`, item.qtd);
     if (newStr === null) return;
     const val = parseFloat(newStr);
     if (isNaN(val) || val < 0) return alert('Valor inválido.');
-
-    const currentTotalPaid = +(val * (item.unitCost || 0)).toFixed(2);
-    const paidStr = prompt(`2) Valor TOTAL pago por esse lote de ${val} ${item.un} (em R$):\n(Custo atual: ${formatUnitCostLabel(item)})`, currentTotalPaid);
+    const paidStr = prompt(`Valor TOTAL pago por ${val} ${item.un} (R$):`, +(val * (item.unitCost || 0)).toFixed(2));
     if (paidStr !== null) {
       const paidVal = parseFloat(paidStr);
-      if (!isNaN(paidVal) && paidVal >= 0 && val > 0) {
-        item.unitCost = paidVal / val;
-      } else if (val === 0 && !isNaN(paidVal) && paidVal === 0) {
-        item.unitCost = 0;
-      }
+      if (!isNaN(paidVal) && paidVal >= 0 && val > 0) item.unitCost = paidVal / val;
     }
-
+    const expStr = prompt('Validade (AAAA-MM-DD ou vazio):', item.expiry || '');
+    if (expStr !== null) item.expiry = expStr.trim();
     item.qtd = val;
     saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    renderStock(); renderPizza(); renderComboSim();
   }
 
   function recordStockLoss(id) {
     const item = state.stock.find(s => s.id === id);
     if (!item) return;
-    const lossStr = prompt(`Registrar PERDA / DESPERDÍCIO de "${item.nome}" (Atual: ${item.qtd} ${item.un}).\nQuanto estragou ou foi perdido?`);
-    const lossVal = parseFloat(lossStr);
+    const lossVal = parseFloat(prompt(`Perda de "${item.nome}" (Atual: ${item.qtd} ${item.un}).\nQuanto perdeu?`));
     if (!lossVal || lossVal <= 0) return;
-    const motivo = prompt('Motivo da perda (Ex: Venceu, caiu, rasgou):', 'Estragou / Desperdício') || 'Perda de Insumo';
+    const motivo = prompt('Motivo:', 'Estragou / Venceu') || 'Perda de Insumo';
     const autoCost = +(lossVal * (item.unitCost || 0)).toFixed(2);
-    const costStr = prompt(`Custo dessa perda calculado pelo estoque: R$ ${autoCost.toFixed(2)}.\nConfirme ou ajuste o valor em R$:`, autoCost.toFixed(2));
-    const costVal = parseFloat(costStr) || 0;
-
+    const costVal = parseFloat(prompt(`Custo da perda (R$):`, autoCost.toFixed(2))) || 0;
     item.qtd = Math.max(0, +(item.qtd - lossVal).toFixed(3));
     state.pizzaOps.unshift({
-      id: Date.now(),
-      tipo: 'PERDA',
-      cat: 'Perda de Insumo / Validade',
-      pay: '-',
-      valor: costVal,
-      data: todayISO(),
-      desc: `Perda ${lossVal}${item.un} de ${item.nome} (${motivo})`,
+      id: Date.now(), tipo: 'PERDA', cat: 'Perda de Insumo / Validade', pay: '-',
+      valor: costVal, data: todayISO(), desc: `Perda ${lossVal}${item.un} de ${item.nome} (${motivo})`,
       deducted: [{ stockId: item.id, qtd: lossVal }]
     });
-
-    saveState();
-    renderStock();
-    renderPizza();
-    alert(`Baixa de ${lossVal}${item.un} de ${item.nome} (${fmtBRL(costVal)}) registrada nas perdas!`);
+    saveState(); renderStock(); renderPizza();
   }
 
   function delStockItem(id) {
-    if (!confirm('Remover este item do estoque?')) return;
+    if (!confirm('Remover item?')) return;
     state.stock = state.stock.filter(s => s.id !== id);
-    saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    saveState(); renderStock(); renderPizza(); renderComboSim();
   }
 
   function prefillBaseDough() {
@@ -1638,12 +1586,8 @@
     base.forEach(b => {
       if (state.stock.some(s => s.id === b.stockId)) {
         const existing = draftRecipeItems.find(i => i.stockId === b.stockId);
-        if (existing) {
-          existing.qtd = b.qtd;
-          existing.isDough = b.isDough;
-        } else {
-          draftRecipeItems.push({ stockId: b.stockId, qtd: b.qtd, isDough: b.isDough });
-        }
+        if (existing) { existing.qtd = b.qtd; existing.isDough = b.isDough; }
+        else draftRecipeItems.push({ stockId: b.stockId, qtd: b.qtd, isDough: b.isDough });
       }
     });
     renderDraftRecipe();
@@ -1652,7 +1596,7 @@
   function addIngToDraft() {
     const stockId = document.getElementById('recIngSelect').value;
     const qtd = parseFloat(document.getElementById('recIngQtd').value);
-    if (!stockId || !qtd || qtd <= 0) return alert('Selecione o ingrediente e informe a quantidade usada na pizza.');
+    if (!stockId || !qtd || qtd <= 0) return alert('Selecione o item e a quantidade.');
     const isDough = ['stk_trigo', 'stk_oleo', 'stk_fermento', 'stk_acucar', 'stk_sal'].includes(stockId);
     const existing = draftRecipeItems.find(i => i.stockId === stockId);
     if (existing) existing.qtd = +(existing.qtd + qtd).toFixed(3);
@@ -1661,22 +1605,15 @@
     renderDraftRecipe();
   }
 
-  function removeDraftIng(idx) {
-    draftRecipeItems.splice(idx, 1);
-    renderDraftRecipe();
-  }
+  function removeDraftIng(idx) { draftRecipeItems.splice(idx, 1); renderDraftRecipe(); }
 
   function renderDraftRecipe() {
-    const box = document.getElementById('recDraftList');
-    box.innerHTML = draftRecipeItems.map((it, idx) => {
+    document.getElementById('recDraftList').innerHTML = draftRecipeItems.map((it, idx) => {
       const stk = state.stock.find(s => s.id === it.stockId);
       const itemCost = stk ? (stk.unitCost || 0) * it.qtd : 0;
       const tag = it.isDough ? ' [Massa]' : '';
-      const label = stk ? `${stk.nome.replace(' (Fornada)', '')}${tag}: <strong>${it.qtd} ${stk.un}</strong> (${fmtBRL(itemCost)})` : 'Item removido';
-      return `<div class="recipe-item-row">
-        <span>${label}</span>
-        <button class="btn btn-sm btn-danger" onclick="removeDraftIng(${idx})">✕</button>
-      </div>`;
+      const label = stk ? `${stk.nome.replace(' (Fornada)', '')}${tag}: <strong>${it.qtd} ${stk.un}</strong> (${fmtBRL(itemCost)})` : 'Removido';
+      return `<div class="recipe-item-row"><span>${label}</span><button class="btn btn-sm btn-danger" onclick="removeDraftIng(${idx})">✕</button></div>`;
     }).join('');
   }
 
@@ -1684,100 +1621,93 @@
     const nome = document.getElementById('recNome').value.trim();
     const size = document.getElementById('recSize').value;
     const preco = parseFloat(document.getElementById('recPreco').value) || 0;
-    if (!nome) return alert('Digite o nome da pizza/tamanho.');
-    if (!draftRecipeItems.length) return alert('Adicione pelo menos 1 ingrediente à ficha técnica.');
-
+    if (!nome) return alert('Digite o nome da pizza.');
+    if (!draftRecipeItems.length) return alert('Adicione ingredientes.');
     const discLabel = size === 'G' ? 'Disco 400g (1/4 fornada)' : 'Disco 200g (1/8 fornada)';
-    state.recipes.push({
-      id: 'rec_' + Date.now(),
-      size,
-      discLabel,
-      nome,
-      preco,
-      items: [...draftRecipeItems]
-    });
-
+    state.recipes.push({ id: 'rec_' + Date.now(), size, discLabel, nome, preco, items: [...draftRecipeItems] });
     document.getElementById('recNome').value = '';
     document.getElementById('recPreco').value = '';
     draftRecipeItems = [];
     renderDraftRecipe();
-    saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    saveState(); renderStock(); renderPizza(); renderComboSim();
   }
 
   function delRecipe(id) {
-    if (!confirm('Excluir esta ficha técnica?')) return;
+    if (!confirm('Excluir ficha?')) return;
     state.recipes = state.recipes.filter(r => r.id !== id);
-    saveState();
-    renderStock();
-    renderPizza();
-    renderComboSim();
+    saveState(); renderStock(); renderPizza(); renderComboSim();
   }
 
-  function getLowStockItems() {
-    return state.stock.filter(s => s.qtd <= s.min);
-  }
+  function getLowStockItems() { return state.stock.filter(s => s.qtd <= s.min); }
 
   function renderStock() {
     const lowItems = getLowStockItems();
-    const dot = document.getElementById('stockDot');
-    const alertBox = document.getElementById('stockAlertBox');
+    const expItems = state.stock.filter(s => ['EXPIRED','SOON'].includes(getExpiryStatus(s.expiry).code));
+    document.getElementById('stockDot').style.display = (lowItems.length || expItems.length) ? 'inline-block' : 'none';
 
+    const alertBox = document.getElementById('stockAlertBox');
     if (lowItems.length > 0) {
-      dot.style.display = 'inline-block';
       alertBox.className = 'alert-box alert-stop show';
-      const names = lowItems.map(i => `<strong>${i.nome}</strong> (${i.qtd}${i.un})`).join(', ');
-      alertBox.innerHTML = `<span>🚨 <strong>Atenção — Estoque Baixo/Acabando:</strong> ${names}</span>`;
-    } else {
-      dot.style.display = 'none';
-      alertBox.className = 'alert-box';
-    }
+      alertBox.innerHTML = `<span>🚨 <strong>Estoque Baixo:</strong> ${lowItems.map(i => `<strong>${i.nome}</strong> (${i.qtd}${i.un})`).join(', ')}</span>`;
+    } else alertBox.className = 'alert-box';
+
+    const expBox = document.getElementById('stockExpiryBox');
+    if (expItems.length > 0) {
+      expBox.className = 'alert-box alert-warn show';
+      expBox.innerHTML = `<span>⏳ <strong>Validade:</strong> ${expItems.map(i => `<strong>${i.nome}</strong> (${getExpiryStatus(i.expiry).label})`).join(', ')}</span>`;
+    } else expBox.className = 'alert-box';
 
     const totalStockValue = state.stock.reduce((acc, s) => acc + (s.qtd * (s.unitCost || 0)), 0);
     document.getElementById('kpiStkValue').textContent = fmtBRL(totalStockValue);
     document.getElementById('kpiStkTotal').textContent = `${state.stock.length} itens cadastrados`;
     document.getElementById('kpiStkLow').textContent = lowItems.length;
+    document.getElementById('kpiStkExpSub').textContent = `${expItems.length} vencendo/vencidos`;
 
     const trigo = state.stock.find(s => s.id === 'stk_trigo');
     const trigoQtd = trigo ? trigo.qtd : 0;
     document.getElementById('kpiStkDoughCap').textContent = `${Math.floor(trigoQtd / 250)} G / ${Math.floor(trigoQtd / 125)} B`;
-
     const muss = state.stock.find(s => s.id === 'stk_mussarela');
     const mussQtd = muss ? muss.qtd : 0;
     document.getElementById('kpiStkCap').textContent = `${Math.floor(mussQtd / 250)} G / ${Math.floor(mussQtd / 130)} B`;
 
-    const sel = document.getElementById('recIngSelect');
-    sel.innerHTML = state.stock.map(s => `<option value="${s.id}">${s.nome} (${s.un} • ${formatUnitCostLabel(s)})</option>`).join('');
+    document.getElementById('recIngSelect').innerHTML = state.stock.map(s => `<option value="${s.id}">${s.nome} (${s.un} • ${formatUnitCostLabel(s)})</option>`).join('');
 
-    const tbody = document.getElementById('stockTableBody');
-    tbody.innerHTML = state.stock.length ? state.stock.map(s => {
+    const stFilter = document.getElementById('filterStockStatus').value;
+    const filteredStock = state.stock.filter(s => {
+      if (stFilter === 'LOW') return s.qtd <= s.min;
+      if (stFilter === 'EXPIRING') return ['EXPIRED','SOON'].includes(getExpiryStatus(s.expiry).code);
+      return true;
+    });
+
+    document.getElementById('stockTableBody').innerHTML = filteredStock.length ? filteredStock.map(s => {
       const isZero = s.qtd <= 0;
       const isLow = s.qtd <= s.min;
-      const totalItemVal = s.qtd * (s.unitCost || 0);
+      const exp = getExpiryStatus(s.expiry);
       const badge = isZero ? '<span class="badge b-red">Zerado!</span>' :
                     isLow ? '<span class="badge b-pend">Acabando</span>' :
                     '<span class="badge b-green">OK</span>';
+      const expBadge = exp.code === 'EXPIRED' ? `<span class="badge b-red">${exp.label}</span>` :
+                       exp.code === 'SOON' ? `<span class="badge b-pend">${exp.label}</span>` :
+                       `<span style="color:var(--muted);">${exp.label}</span>`;
       return `<tr>
         <td><strong>${s.nome}</strong> ${s.sellPrice ? `<span class="badge b-pizza">Venda ${fmtBRL(s.sellPrice)}</span>` : ''}</td>
         <td class="mono ${isLow?'neg':'pos'}"><strong>${s.qtd} ${s.un}</strong><br><span style="font-size:10px;color:var(--muted);">Mín: ${s.min}${s.un}</span></td>
+        <td>${expBadge}</td>
         <td class="mono">${formatUnitCostLabel(s)}</td>
-        <td class="mono"><strong>${fmtBRL(totalItemVal)}</strong></td>
+        <td class="mono"><strong>${fmtBRL(s.qtd * (s.unitCost || 0))}</strong></td>
         <td>${badge}</td>
         <td style="display:flex; gap:5px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" onclick="replenishStock('${s.id}')">+ Repor</button>
-          <button class="btn btn-sm btn-warn" onclick="recordStockLoss('${s.id}')" title="Registrar perda/desperdício">⚠️ Perda</button>
-          <button class="btn btn-sm" onclick="editStockExact('${s.id}')" title="Editar quantidade e preço pago">✏️</button>
+          <button class="btn btn-sm btn-warn" onclick="recordStockLoss('${s.id}')">⚠️ Perda</button>
+          <button class="btn btn-sm" onclick="editStockExact('${s.id}')">✏️</button>
           <button class="btn btn-sm btn-danger" onclick="delStockItem('${s.id}')">🗑️</button>
         </td>
       </tr>`;
-    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum insumo cadastrado.</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhum item neste filtro.</td></tr>';
 
     const filterSize = document.getElementById('filterRecipeSize').value;
     const filteredRecs = state.recipes.filter(r => filterSize === 'ALL' || r.size === filterSize);
-    const recBox = document.getElementById('recipesListContainer');
-    recBox.innerHTML = filteredRecs.length ? filteredRecs.map(r => {
+    document.getElementById('recipesListContainer').innerHTML = filteredRecs.length ? filteredRecs.map(r => {
       const cmv = calcRecipeCost(r);
       const doughCost = calcDoughCost(r);
       const lucroBruto = r.preco - cmv;
@@ -1795,7 +1725,7 @@
               <div style="margin-top:3px;"><span class="badge b-pizza">🫓 ${discBadge} • Massa: ${fmtBRL(doughCost)}</span></div>
               <div class="mono" style="font-size:11px; margin-top:4px;">
                 <span class="pos">Venda: ${fmtBRL(r.preco)}</span> • 
-                <span class="neg">CMV Total: ${fmtBRL(cmv)}</span> • 
+                <span class="neg">CMV+Gás: ${fmtBRL(cmv)}</span> • 
                 <span class="gold-txt">Lucro: ${fmtBRL(lucroBruto)} (${margem.toFixed(0)}%)</span>
               </div>
             </div>
@@ -1807,79 +1737,56 @@
     }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma ficha técnica encontrada.</p>';
   }
 
-  /* ===== PIZZARIA DELIVERY, SIMULADOR & PERMUTAS ===== */
+  /* ===== PIZZARIA ===== */
+  function saveCashCfg() {
+    state.cashCfg.trocoIni = parseFloat(document.getElementById('cfgTrocoIni').value) || 0;
+    state.cashCfg.gasPerPizza = parseFloat(document.getElementById('cfgGasPerPizza').value) || 0;
+    saveState();
+    renderStock(); renderPizza(); renderComboSim();
+  }
+
   function toggleRecipeSelect() {
     const tipo = document.getElementById('pzTipo').value;
     const usesStock = (tipo === 'VENDA' || tipo === 'PERDA');
     const isSale = (tipo === 'VENDA');
-    document.getElementById('pzPayWrap').style.display = isSale ? 'flex' : 'none';
-    document.getElementById('pzFeeWrap').style.display = isSale ? 'flex' : 'none';
-    document.getElementById('pzRecipeWrap').style.display = usesStock ? 'flex' : 'none';
-    document.getElementById('pzRecipe2Wrap').style.display = usesStock ? 'flex' : 'none';
-    document.getElementById('pzQtdWrap').style.display = usesStock ? 'flex' : 'none';
-    document.getElementById('pzDrinkWrap').style.display = usesStock ? 'flex' : 'none';
-    document.getElementById('pzDrinkQtdWrap').style.display = usesStock ? 'flex' : 'none';
-
+    ['pzPayWrap','pzFeeWrap'].forEach(id => document.getElementById(id).style.display = isSale ? 'flex' : 'none');
+    ['pzRecipeWrap','pzRecipe2Wrap','pzQtdWrap','pzDrinkWrap','pzDrinkQtdWrap'].forEach(id => document.getElementById(id).style.display = usesStock ? 'flex' : 'none');
     const valLabel = document.getElementById('pzValorLabel');
     if (tipo === 'PERDA') {
       valLabel.textContent = 'Custo Real da Perda (R$)';
-      if (document.getElementById('pzCat').value === 'Vendas & Pedidos') {
-        document.getElementById('pzCat').value = 'Perda de Produção';
-      }
-    } else if (tipo === 'GASTO') {
-      valLabel.textContent = 'Valor da Despesa (R$)';
-    } else {
-      valLabel.textContent = 'Valor Total c/ Entrega (R$)';
-      document.getElementById('pzCat').value = 'Vendas & Pedidos';
-    }
+      if (document.getElementById('pzCat').value === 'Vendas & Pedidos') document.getElementById('pzCat').value = 'Perda de Produção';
+    } else if (tipo === 'GASTO') valLabel.textContent = 'Valor da Despesa (R$)';
+    else { valLabel.textContent = 'Valor Total c/ Entrega (R$)'; document.getElementById('pzCat').value = 'Vendas & Pedidos'; }
   }
 
   function onSelectRecipeForSale() {
     const tipo = document.getElementById('pzTipo').value;
-    const rec1Id = document.getElementById('pzRecipeId').value;
-    const rec2Id = document.getElementById('pzRecipeId2').value;
-    const drinkId = document.getElementById('pzDrinkId').value;
+    const rec1 = state.recipes.find(r => r.id === document.getElementById('pzRecipeId').value);
+    const rec2 = state.recipes.find(r => r.id === document.getElementById('pzRecipeId2').value);
+    const drink = state.stock.find(s => s.id === document.getElementById('pzDrinkId').value);
     const fee = parseFloat(document.getElementById('pzFee').value) || 0;
-
-    const rec1 = state.recipes.find(r => r.id === rec1Id);
-    const rec2 = rec2Id ? state.recipes.find(r => r.id === rec2Id) : null;
-    const drink = state.stock.find(s => s.id === drinkId);
-
     const qtdPizza = parseInt(document.getElementById('pzQtdPizza').value) || 1;
     const qtdDrink = parseInt(document.getElementById('pzQtdDrink').value) || 1;
 
     const wrap2 = document.getElementById('pzRecipe2Wrap');
-    if (rec1 && rec1.size === 'B') {
-      document.getElementById('pzRecipeId2').value = '';
-      wrap2.style.opacity = '0.5';
-    } else {
-      wrap2.style.opacity = '1';
-    }
+    if (rec1 && rec1.size === 'B') { document.getElementById('pzRecipeId2').value = ''; wrap2.style.opacity = '0.5'; }
+    else wrap2.style.opacity = '1';
 
-    let totalSellVal = 0;
-    let totalCostVal = 0;
-    let parts = [];
-
+    let totalSellVal = 0, totalCostVal = 0, parts = [];
     if (rec1 && rec2 && rec1.size === 'G') {
-      const precoUnit = Math.max(rec1.preco, rec2.preco);
-      const costUnit = (calcRecipeCost(rec1) + calcRecipeCost(rec2)) * 0.5;
-      totalSellVal += precoUnit * qtdPizza;
-      totalCostVal += costUnit * qtdPizza;
-      const nome1 = rec1.nome.replace('Grande 35cm • ', '');
-      const nome2 = rec2.nome.replace('Grande 35cm • ', '');
-      parts.push(`${qtdPizza}x Grande 35cm Meia ${nome1} / Meia ${nome2}`);
+      totalSellVal += Math.max(rec1.preco, rec2.preco) * qtdPizza;
+      totalCostVal += ((calcRecipeCost(rec1) + calcRecipeCost(rec2)) * 0.5) * qtdPizza;
+      parts.push(`${qtdPizza}x Grande 35cm Meia ${rec1.nome.replace('Grande 35cm • ', '')} / Meia ${rec2.nome.replace('Grande 35cm • ', '')}`);
     } else if (rec1) {
       totalSellVal += (rec1.preco || 0) * qtdPizza;
       totalCostVal += calcRecipeCost(rec1) * qtdPizza;
       parts.push(`${qtdPizza}x ${rec1.nome}`);
     }
-
     if (drink) {
       totalSellVal += (drink.sellPrice || 0) * qtdDrink;
       totalCostVal += (drink.unitCost || 0) * qtdDrink;
       parts.push(`${qtdDrink}x ${drink.nome}`);
     }
-
     if (parts.length > 0) {
       if (tipo === 'PERDA') {
         document.getElementById('pzValor').value = totalCostVal.toFixed(2);
@@ -1897,11 +1804,8 @@
     document.getElementById('pzCat').value = cat;
     document.getElementById('pzDesc').value = desc;
     document.getElementById('pzValor').value = valor;
-    if (tipo === 'PERDA') {
-      document.getElementById('pzRecipeId').focus();
-    } else {
-      document.getElementById('pzValor').focus();
-    }
+    if (tipo === 'PERDA') document.getElementById('pzRecipeId').focus();
+    else document.getElementById('pzValor').focus();
   }
 
   function addPizzaOp() {
@@ -1912,7 +1816,6 @@
     const valor = parseFloat(document.getElementById('pzValor').value) || 0;
     const data = document.getElementById('pzData').value || todayISO();
     const desc = document.getElementById('pzDesc').value.trim() || cat;
-
     const usesStock = (tipo === 'VENDA' || tipo === 'PERDA');
     const rec1Id = usesStock ? document.getElementById('pzRecipeId').value : '';
     const rec2Id = usesStock ? document.getElementById('pzRecipeId2').value : '';
@@ -1921,16 +1824,13 @@
     const qtdDrink = parseInt(document.getElementById('pzQtdDrink').value) || 1;
 
     if (tipo !== 'PERDA' && valor <= 0) return alert('Informe um valor válido.');
-    if (tipo === 'PERDA' && valor <= 0 && !rec1Id && !drinkId) {
-      return alert('Para registrar uma perda, selecione a pizza/bebida perdida ou informe o custo.');
-    }
+    if (tipo === 'PERDA' && valor <= 0 && !rec1Id && !drinkId) return alert('Selecione item ou informe custo.');
 
     let deducted = [];
     if (usesStock) {
       if (rec1Id) {
         const rec1 = state.recipes.find(r => r.id === rec1Id);
         const rec2 = rec2Id ? state.recipes.find(r => r.id === rec2Id) : null;
-
         if (rec1 && rec2 && rec1.size === 'G') {
           const combined = {};
           rec1.items.forEach(it => { combined[it.stockId] = (combined[it.stockId] || 0) + (it.qtd * 0.5); });
@@ -1954,7 +1854,6 @@
           });
         }
       }
-
       if (drinkId) {
         const drinkStk = state.stock.find(s => s.id === drinkId);
         if (drinkStk) {
@@ -1965,63 +1864,40 @@
     }
 
     state.pizzaOps.unshift({ id: Date.now(), tipo, cat, pay, fee, valor, data, desc, deducted });
-    document.getElementById('pzValor').value = '';
-    document.getElementById('pzFee').value = '';
-    document.getElementById('pzDesc').value = '';
-    document.getElementById('pzRecipeId').value = '';
-    document.getElementById('pzRecipeId2').value = '';
-    document.getElementById('pzDrinkId').value = '';
+    ['pzValor','pzFee','pzDesc','pzRecipeId','pzRecipeId2','pzDrinkId'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('pzQtdPizza').value = 1;
     document.getElementById('pzQtdDrink').value = 1;
-    saveState();
-    renderStock();
-    renderPizza();
+    saveState(); renderStock(); renderPizza();
   }
 
   function repeatPizzaOp(id) {
     const op = state.pizzaOps.find(x => x.id === id);
     if (!op) return;
-    const clone = { ...op, id: Date.now(), data: todayISO(), deducted: [] };
-    state.pizzaOps.unshift(clone);
-    saveState();
-    renderPizza();
+    state.pizzaOps.unshift({ ...op, id: Date.now(), data: todayISO(), deducted: [] });
+    saveState(); renderPizza();
   }
 
   function delPizzaOp(id) {
     const op = state.pizzaOps.find(x => x.id === id);
-    if (op && op.deducted && op.deducted.length) {
-      if (confirm('Este lançamento descontou itens do estoque. Deseja DEVOLVER esses itens ao estoque ao excluir?')) {
-        op.deducted.forEach(d => {
-          const stk = state.stock.find(s => s.id === d.stockId);
-          if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(3);
-        });
-      }
+    if (op && op.deducted && op.deducted.length && confirm('Devolver itens baixados ao estoque?')) {
+      op.deducted.forEach(d => {
+        const stk = state.stock.find(s => s.id === d.stockId);
+        if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(3);
+      });
     }
     state.pizzaOps = state.pizzaOps.filter(x => x.id !== id);
-    saveState();
-    renderStock();
-    renderPizza();
+    saveState(); renderStock(); renderPizza();
   }
 
   function transferPizzaProfit() {
     let vendas = 0, gastos = 0;
     state.pizzaOps.forEach(o => { if (o.tipo === 'VENDA') vendas += o.valor; else if (o.tipo === 'GASTO') gastos += o.valor; });
     const lucro = vendas - gastos;
-    if (lucro <= 0) return alert('Ainda não há saldo positivo de lucro para transferir.');
-    const valStr = prompt(`Lucro líquido atual da pizzaria: ${fmtBRL(lucro)}.\nQuanto deseja registrar como depósito na 99Pay?`, lucro.toFixed(2));
-    const val = parseFloat(valStr);
+    if (lucro <= 0) return alert('Sem lucro líquido positivo para transferir.');
+    const val = parseFloat(prompt(`Lucro líquido: ${fmtBRL(lucro)}. Quanto guardar na 99Pay?`, lucro.toFixed(2)));
     if (!val || val <= 0) return;
-    state.pay99.ops.unshift({
-      id: Date.now(),
-      date: todayStr(),
-      tipo: 'DEPOSITO',
-      valor: val,
-      desc: 'Lucro King Ventura Pizzaria'
-    });
-    saveState();
-    render99Pay();
-    switchTab('99pay');
-    alert(`${fmtBRL(val)} adicionado ao extrato da 99Pay!`);
+    state.pay99.ops.unshift({ id: Date.now(), date: todayStr(), tipo: 'DEPOSITO', valor: val, desc: 'Lucro King Ventura Pizzaria' });
+    saveState(); render99Pay(); switchTab('99pay');
   }
 
   function loadTwoPizzaPromoSim() {
@@ -2037,200 +1913,143 @@
     const qB = parseInt(document.getElementById('simPzBrotos').value) || 0;
     const preco = parseFloat(document.getElementById('simPzPreco').value) || 0;
     const extra = parseFloat(document.getElementById('simPzExtra').value) || 0;
-
     const grandes = state.recipes.filter(r => r.size === 'G');
     const brotos = state.recipes.filter(r => r.size === 'B');
-    const avgCostG = grandes.length ? grandes.reduce((s, r) => s + calcRecipeCost(r), 0) / grandes.length : 12;
-    const avgCostB = brotos.length ? brotos.reduce((s, r) => s + calcRecipeCost(r), 0) / brotos.length : 6.5;
+    const avgCostG = grandes.length ? grandes.reduce((s, r) => s + calcRecipeCost(r), 0) / grandes.length : 13;
+    const avgCostB = brotos.length ? brotos.reduce((s, r) => s + calcRecipeCost(r), 0) / brotos.length : 7.5;
     const avgSellG = grandes.length ? grandes.reduce((s, r) => s + r.preco, 0) / grandes.length : 42;
-
     const cmvTotal = (qG * avgCostG) + (qB * avgCostB) + extra;
     const lucroCombo = preco - cmvTotal;
     const lucroCheioG = avgSellG - avgCostG;
-
     document.getElementById('simPzCmv').textContent = fmtBRL(cmvTotal);
     const lucroEl = document.getElementById('simPzLucro');
     lucroEl.textContent = fmtBRL(lucroCombo);
     lucroEl.className = 'mono ' + (lucroCombo >= 0 ? 'pos' : 'neg');
-
-    if (qG > 0 && lucroCombo > 0 && lucroCheioG > 0) {
-      const ratio = (qG * lucroCheioG) / lucroCombo;
-      document.getElementById('simPzBreakEven').textContent =
-        `Para empatar o lucro de ${qG} grande(s) a preço cheio (${fmtBRL(qG * lucroCheioG)}), venda ~${ratio.toFixed(1)}x este combo.`;
-    } else {
-      document.getElementById('simPzBreakEven').textContent =
-        `Margem estimada do combo: ${preco > 0 ? ((lucroCombo / preco) * 100).toFixed(1) : '0.0'}%.`;
-    }
+    document.getElementById('simPzBreakEven').textContent = (qG > 0 && lucroCombo > 0 && lucroCheioG > 0)
+      ? `Para empatar o lucro de ${qG} grande(s) a preço cheio (${fmtBRL(qG * lucroCheioG)}), venda ~${((qG * lucroCheioG) / lucroCombo).toFixed(1)}x este combo.`
+      : `Margem estimada do combo: ${preco > 0 ? ((lucroCombo / preco) * 100).toFixed(1) : '0.0'}%.`;
   }
 
   function addOrUpdateBarter() {
-    const partner = prompt('Nome do parceiro de permuta:', state.barter.partner || 'Parceiro');
+    const partner = prompt('Parceiro de permuta:', state.barter.partner || 'Parceiro');
     if (!partner) return;
-    const totalStr = prompt('Crédito total combinado (em pizzas/itens):', state.barter.total || 0);
-    const usedStr = prompt('Quantidade já retirada/abatida:', state.barter.used || 0);
-    const total = Math.max(0, parseInt(totalStr) || 0);
-    const used = Math.max(0, parseInt(usedStr) || 0);
+    const total = Math.max(0, parseInt(prompt('Crédito total combinado:', state.barter.total || 0)) || 0);
+    const used = Math.max(0, parseInt(prompt('Quantidade já retirada:', state.barter.used || 0)) || 0);
     state.barter = { partner: partner.trim(), total, used };
-    saveState();
-    renderBarter();
+    saveState(); renderBarter();
   }
 
   function consumeBarterOne() {
-    if (state.barter.used < state.barter.total) {
-      state.barter.used += 1;
-      saveState();
-      renderBarter();
-    } else {
-      alert('Saldo da permuta já esgotado.');
-    }
+    if (state.barter.used < state.barter.total) { state.barter.used += 1; saveState(); renderBarter(); }
+    else alert('Saldo esgotado.');
   }
 
   function renderBarter() {
     const box = document.getElementById('barterSummaryBox');
     if (!state.barter || state.barter.total <= 0) {
-      box.innerHTML = 'Nenhuma permuta ativa cadastrada. Clique em <strong>+ / Acertar Permuta</strong> para controlar créditos e retiradas.';
+      box.innerHTML = 'Nenhuma permuta ativa cadastrada.';
       return;
     }
     const saldo = Math.max(0, state.barter.total - state.barter.used);
-    box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div>
-          <strong style="color:var(--text);">${state.barter.partner}</strong> •
-          Total: <span class="mono">${state.barter.total}</span> •
-          Retirados: <span class="mono neg">${state.barter.used}</span> •
-          Saldo: <strong class="mono pos">${saldo}</strong>
-        </div>
-        <button class="btn btn-sm btn-primary" onclick="consumeBarterOne()">-1 Retirada</button>
-      </div>
-    `;
+    box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div><strong style="color:var(--text);">${state.barter.partner}</strong> • Total: <span class="mono">${state.barter.total}</span> • Retirados: <span class="mono neg">${state.barter.used}</span> • Saldo: <strong class="mono pos">${saldo}</strong></div>
+      <button class="btn btn-sm btn-primary" onclick="consumeBarterOne()">-1 Retirada</button>
+    </div>`;
   }
 
   function renderPizza() {
-    const recSel1 = document.getElementById('pzRecipeId');
-    const recSel2 = document.getElementById('pzRecipeId2');
-    const drinkSel = document.getElementById('pzDrinkId');
-    const cur1 = recSel1.value;
-    const cur2 = recSel2.value;
-    const curDrink = drinkSel.value;
-
-    const grandes = state.recipes.filter(r => r.size === 'G');
-    const brotos = state.recipes.filter(r => r.size === 'B');
+    const recSel1 = document.getElementById('pzRecipeId'), recSel2 = document.getElementById('pzRecipeId2'), drinkSel = document.getElementById('pzDrinkId');
+    const cur1 = recSel1.value, cur2 = recSel2.value, curDrink = drinkSel.value;
+    const grandes = state.recipes.filter(r => r.size === 'G'), brotos = state.recipes.filter(r => r.size === 'B');
     const drinks = state.stock.filter(s => s.sellPrice && s.sellPrice > 0);
-
     recSel1.innerHTML = '<option value="">-- Sem pizza (ou não baixar) --</option>' +
-      `<optgroup label="Pizzas Grandes 35cm • Disco 400g (1/4 fornada)">${grandes.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>` +
-      `<optgroup label="Pizzas Brotinho 25cm • Disco 200g (1/8 fornada)">${brotos.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>`;
+      `<optgroup label="Grandes 35cm • Disco 400g (1/4 fornada)">${grandes.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>` +
+      `<optgroup label="Brotinho 25cm • Disco 200g (1/8 fornada)">${brotos.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>`;
     recSel1.value = cur1;
-
-    recSel2.innerHTML = '<option value="">-- Pizza Inteira (1 Sabor) --</option>' +
-      grandes.map(r => `<option value="${r.id}">Meia ${r.nome.replace('Grande 35cm • ', '')} (${fmtBRL(r.preco)})</option>`).join('');
+    recSel2.innerHTML = '<option value="">-- Pizza Inteira (1 Sabor) --</option>' + grandes.map(r => `<option value="${r.id}">Meia ${r.nome.replace('Grande 35cm • ', '')} (${fmtBRL(r.preco)})</option>`).join('');
     recSel2.value = cur2;
-
-    drinkSel.innerHTML = '<option value="">-- Sem bebida --</option>' +
-      drinks.map(d => `<option value="${d.id}">${d.nome} (${fmtBRL(d.sellPrice)}) • Est: ${d.qtd}</option>`).join('');
+    drinkSel.innerHTML = '<option value="">-- Sem bebida --</option>' + drinks.map(d => `<option value="${d.id}">${d.nome} (${fmtBRL(d.sellPrice)}) • Est: ${d.qtd}</option>`).join('');
     drinkSel.value = curDrink;
 
     const lowItems = getLowStockItems();
     const pzBanner = document.getElementById('pizzaStockBanner');
     if (lowItems.length > 0) {
       pzBanner.className = 'alert-box alert-stop show';
-      pzBanner.innerHTML = `
-        <span>⚠️ <strong>Estoque baixo (${lowItems.length} item(ns)):</strong> ${lowItems.map(i => `${i.nome} (${i.qtd}${i.un})`).join(', ')}</span>
-        <button class="btn btn-sm btn-danger" onclick="switchTab('estoque')">Ver Estoque →</button>
-      `;
-    } else {
-      pzBanner.className = 'alert-box';
-    }
+      pzBanner.innerHTML = `<span>⚠️ <strong>Estoque baixo (${lowItems.length}):</strong> ${lowItems.map(i => `${i.nome} (${i.qtd}${i.un})`).join(', ')}</span><button class="btn btn-sm btn-danger" onclick="switchTab('estoque')">Ver Estoque →</button>`;
+    } else pzBanner.className = 'alert-box';
 
     const period = document.getElementById('filterPizzaPeriod').value;
-    const now = new Date();
-    const cut7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const cut7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const hoje = todayISO();
+    const periodOps = state.pizzaOps.filter(o => period === 'TODAY' ? o.data === hoje : period === '7D' ? o.data >= cut7d : true);
 
-    const periodOps = state.pizzaOps.filter(o => {
-      if (period === 'TODAY') return o.data === hoje;
-      if (period === '7D') return o.data >= cut7d;
-      return true;
-    });
-
-    let vendas = 0, gastos = 0, perdas = 0, qtdVendas = 0, qtdPerdas = 0, totalDiarias = 0, totalPix = 0, totalAppFee = 0;
+    let vendas = 0, gastos = 0, perdas = 0, qtdVendas = 0, qtdPerdas = 0, totalDiarias = 0, totalPix = 0, totalDin = 0, totalOutros = 0;
     const catMap = {};
-
     periodOps.forEach(o => {
       if (o.tipo === 'VENDA') {
-        vendas += o.valor;
-        qtdVendas++;
+        vendas += o.valor; qtdVendas++;
         if (o.pay === 'Pix') totalPix += o.valor;
-        else totalAppFee += o.valor;
-      } else if (o.tipo === 'PERDA') {
-        perdas += o.valor;
-        qtdPerdas++;
-      } else {
+        else if (o.pay === 'Dinheiro') totalDin += o.valor;
+        else totalOutros += o.valor;
+      } else if (o.tipo === 'PERDA') { perdas += o.valor; qtdPerdas++; }
+      else {
         gastos += o.valor;
-        if (o.cat === 'Diária Entregador' || o.cat === 'Diária Cozinha') {
-          totalDiarias += o.valor;
-        }
+        if (o.cat === 'Diária Entregador' || o.cat === 'Diária Cozinha') totalDiarias += o.valor;
         catMap[o.cat] = (catMap[o.cat] || 0) + o.valor;
       }
     });
 
     const lucro = vendas - gastos;
-    const margem = vendas > 0 ? (lucro / vendas) * 100 : 0;
-    const ticket = qtdVendas > 0 ? vendas / qtdVendas : 0;
-
     document.getElementById('kpiPizzaIn').textContent = fmtBRL(vendas);
-    document.getElementById('kpiPizzaPayMix').textContent = `Pix: ${fmtBRL(totalPix)} • Outros: ${fmtBRL(totalAppFee)}`;
+    document.getElementById('kpiPizzaPayMix').textContent = `Pix: ${fmtBRL(totalPix)} • Outros: ${fmtBRL(totalDin + totalOutros)}`;
     document.getElementById('kpiPizzaOut').textContent = fmtBRL(gastos);
     document.getElementById('kpiPizzaDiarias').textContent = `Diárias: ${fmtBRL(totalDiarias)}`;
     document.getElementById('kpiPizzaLoss').textContent = fmtBRL(perdas);
-    document.getElementById('kpiPizzaLossQtd').textContent = `${qtdPerdas} ocorrência(s) • Estoque -`;
-
+    document.getElementById('kpiPizzaLossQtd').textContent = `${qtdPerdas} ocorrência(s)`;
     const netEl = document.getElementById('kpiPizzaNet');
     netEl.textContent = fmtBRL(lucro);
     netEl.className = 'kpi-value mono ' + (lucro >= 0 ? 'pizza-txt' : 'neg');
-    document.getElementById('kpiPizzaMargem').textContent = `Margem líquida: ${margem.toFixed(1)}%`;
-    document.getElementById('kpiPizzaTicket').textContent = fmtBRL(ticket);
+    document.getElementById('kpiPizzaMargem').textContent = `Margem líquida: ${vendas > 0 ? ((lucro / vendas) * 100).toFixed(1) : '0.0'}%`;
+    document.getElementById('kpiPizzaTicket').textContent = fmtBRL(qtdVendas > 0 ? vendas / qtdVendas : 0);
     document.getElementById('kpiPizzaQtdVendas').textContent = `${qtdVendas} pedidos registrados`;
 
-    const catDiv = document.getElementById('pizzaCatSummary');
+    const espCash = (Number(state.cashCfg.trocoIni) || 0) + totalDin;
+    const contado = parseFloat(document.getElementById('cfgDinheiroContado').value);
+    const diffHtml = !isNaN(contado)
+      ? `<span class="mono ${contado - espCash >= 0 ? 'pos' : 'neg'}">Diferença: ${contado - espCash >= 0 ? '+' : ''}${fmtBRL(contado - espCash)}</span>`
+      : `<span style="color:var(--muted);">Informe o dinheiro contado para conferir</span>`;
+    document.getElementById('cashCloseBox').innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Caixa Físico Esperado (Troco + Dinheiro):</span><strong class="mono">${fmtBRL(espCash)}</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>Conferência de Gaveta:</span>${diffHtml}</div>
+    `;
+
     const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-    catDiv.innerHTML = cats.length ? cats.map(([c, v]) => {
+    document.getElementById('pizzaCatSummary').innerHTML = cats.length ? cats.map(([c, v]) => {
       const pct = gastos > 0 ? (v / gastos) * 100 : 0;
-      return `
-        <div style="background:var(--surface-2); border:1px solid var(--border); padding:9px 12px; border-radius:10px;">
-          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-            <span>${c}</span>
-            <span class="mono neg">${fmtBRL(v)} (${pct.toFixed(0)}%)</span>
-          </div>
-          <div class="progress-bar" style="height:6px; margin:6px 0 0;">
-            <div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div>
-          </div>
-        </div>`;
-    }).join('') : '<p style="font-size:12px; color:var(--muted);">Cadastre os preços pagos no trigo, óleo, fermento, açúcar, sal, recheios e embalagens na aba <strong>📦 Estoque</strong> para calcular o CMV exato de cada pizza.</p>';
+      return `<div style="background:var(--surface-2); border:1px solid var(--border); padding:9px 12px; border-radius:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;"><span>${c}</span><span class="mono neg">${fmtBRL(v)} (${pct.toFixed(0)}%)</span></div>
+        <div class="progress-bar" style="height:6px; margin:6px 0 0;"><div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div></div>
+      </div>`;
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma despesa registrada neste período.</p>';
 
     const filterType = document.getElementById('filterPizza').value;
     const list = periodOps.filter(o => filterType === 'ALL' || o.tipo === filterType);
-    const tbody = document.getElementById('pizzaTableBody');
-    tbody.innerHTML = list.length ? list.map(o => {
+    document.getElementById('pizzaTableBody').innerHTML = list.length ? list.map(o => {
       const typeBadge = o.tipo === 'VENDA' ? '<span class="badge b-green">Venda</span>' :
-                        o.tipo === 'PERDA' ? '<span class="badge b-pend">Perda/Baixa</span>' :
-                        '<span class="badge b-red">Despesa</span>';
+                        o.tipo === 'PERDA' ? '<span class="badge b-pend">Perda/Baixa</span>' : '<span class="badge b-red">Despesa</span>';
       const valClass = o.tipo === 'VENDA' ? 'pos' : o.tipo === 'PERDA' ? 'gold-txt' : 'neg';
       const prefix = o.tipo === 'VENDA' ? '+' : o.tipo === 'PERDA' ? 'Custo ' : '-';
-      const payLabel = o.tipo === 'VENDA' && o.pay ? ` • ${o.pay}` : '';
-      return `
-      <tr>
-        <td>${fmtISODate(o.data)}</td>
-        <td>${typeBadge}</td>
-        <td><span class="badge b-pizza">${o.cat}${payLabel}</span></td>
+      return `<tr>
+        <td>${fmtISODate(o.data)}</td><td>${typeBadge}</td>
+        <td><span class="badge b-pizza">${o.cat}${o.tipo==='VENDA'&&o.pay?' • '+o.pay:''}</span></td>
         <td><strong>${o.desc}</strong> ${o.deducted && o.deducted.length ? '<span class="badge b-purple">Estoque -</span>' : ''}</td>
         <td class="mono ${valClass}">${prefix}${fmtBRL(o.valor)}</td>
         <td style="display:flex; gap:4px;">
-          <button class="btn btn-sm" onclick="repeatPizzaOp(${o.id})" title="Repetir lançamento hoje">🔁</button>
+          <button class="btn btn-sm" onclick="repeatPizzaOp(${o.id})">🔁</button>
           <button class="btn btn-sm btn-danger" onclick="delPizzaOp(${o.id})">🗑️</button>
         </td>
       </tr>`;
-    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum lançamento encontrado neste filtro.</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum lançamento encontrado.</td></tr>';
   }
 
   /* ===== BANCA ===== */
@@ -2239,175 +2058,184 @@
     state.stakePct = parseFloat(document.getElementById('cfgStakePct').value) || 3;
     state.metaDia = parseFloat(document.getElementById('cfgMetaDia').value) || 10;
     state.stopDia = parseFloat(document.getElementById('cfgStopDia').value) || 6;
-    saveState();
-    renderBanca();
+    saveState(); renderBanca();
   }
 
   function addBet() {
     const jogo = document.getElementById('betJogo').value.trim();
+    const estrategia = document.getElementById('betEstrategia').value;
     const mercado = document.getElementById('betMercado').value.trim() || 'Mercado Principal';
     const odd = parseFloat(document.getElementById('betOdd').value);
     const valor = parseFloat(document.getElementById('betValor').value);
     const status = document.getElementById('betStatus').value;
-
-    if (!jogo || !odd || !valor) return alert('Preencha o jogo, a odd e o valor da entrada.');
-
-    state.bets.unshift({ id: Date.now(), date: todayStr(), jogo, mercado, odd, valor, status });
+    if (!jogo || !odd || !valor) return alert('Preencha jogo, odd e valor.');
+    state.bets.unshift({ id: Date.now(), date: todayStr(), jogo, estrategia, mercado, odd, valor, status });
     document.getElementById('betJogo').value = '';
     document.getElementById('betOdd').value = '';
-    saveState();
-    renderBanca();
+    saveState(); renderBanca();
   }
 
-  function setBetStatus(id, status) {
-    const b = state.bets.find(x => x.id === id);
-    if (b) { b.status = status; saveState(); renderBanca(); }
-  }
+  function setBetStatus(id, status) { const b = state.bets.find(x => x.id === id); if (b) { b.status = status; saveState(); renderBanca(); } }
+  function delBet(id) { state.bets = state.bets.filter(x => x.id !== id); saveState(); renderBanca(); }
+  function resetBancaOnly() { if (confirm('Limpar histórico de apostas?')) { state.bets = []; saveState(); renderBanca(); } }
 
-  function delBet(id) {
-    state.bets = state.bets.filter(x => x.id !== id);
-    saveState();
-    renderBanca();
-  }
-
-  function resetBancaOnly() {
-    if (confirm('Deseja limpar todo o histórico de apostas?')) {
-      state.bets = [];
-      saveState();
-      renderBanca();
+  function renderBancaChart() {
+    const svg = document.getElementById('bancaSvg');
+    const settled = [...state.bets].reverse().filter(b => b.status === 'GREEN' || b.status === 'RED');
+    let cur = state.bancaIni;
+    const pts = [cur];
+    settled.forEach(b => {
+      cur = Math.max(0, cur + (b.status === 'GREEN' ? b.valor * (b.odd - 1) : -b.valor));
+      pts.push(cur);
+    });
+    const minV = Math.min(...pts), maxV = Math.max(...pts);
+    document.getElementById('chartMinMax').textContent = `Min: ${fmtBRL(minV)} • Max: ${fmtBRL(maxV)}`;
+    if (pts.length < 2) {
+      svg.innerHTML = `<text x="300" y="64" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Plus Jakarta Sans">Registre entradas finalizadas (Green/Red) para ver a curva</text>`;
+      return;
     }
+    const span = (maxV - minV) || 1;
+    const coords = pts.map((v, i) => {
+      const x = 16 + (i / (pts.length - 1)) * (600 - 32);
+      const y = 104 - ((v - minV) / span) * 84;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    svg.innerHTML = `
+      <line x1="16" y1="104" x2="584" y2="104" stroke="#253047" stroke-width="1" stroke-dasharray="4 4" />
+      <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+    `;
   }
 
   function renderBanca() {
     let lucro = 0, wins = 0, losses = 0, totalApostado = 0, lucroHoje = 0;
     const hoje = todayStr();
+    const stratMap = {};
 
     state.bets.forEach(b => {
+      const st = b.estrategia || 'Geral';
+      if (!stratMap[st]) stratMap[st] = { pnl: 0, w: 0, l: 0 };
       if (b.status === 'GREEN') {
         const res = b.valor * (b.odd - 1);
-        lucro += res;
-        wins++;
-        totalApostado += b.valor;
+        lucro += res; wins++; totalApostado += b.valor;
+        stratMap[st].pnl += res; stratMap[st].w++;
         if (b.date === hoje) lucroHoje += res;
       } else if (b.status === 'RED') {
-        lucro -= b.valor;
-        losses++;
-        totalApostado += b.valor;
+        lucro -= b.valor; losses++; totalApostado += b.valor;
+        stratMap[st].pnl -= b.valor; stratMap[st].l++;
         if (b.date === hoje) lucroHoje -= b.valor;
       }
     });
 
     const bancaAtual = Math.max(0, state.bancaIni + lucro);
     const unid = bancaAtual * (state.stakePct / 100);
-    const roi = totalApostado > 0 ? (lucro / totalApostado) * 100 : 0;
-    const winRate = (wins + losses) > 0 ? (wins / (wins + losses)) * 100 : 0;
-
     document.getElementById('kpiBanca').textContent = fmtBRL(bancaAtual);
     document.getElementById('kpiBancaIni').textContent = fmtBRL(state.bancaIni);
     const lucroEl = document.getElementById('kpiLucro');
     lucroEl.textContent = (lucro >= 0 ? '+ ' : '') + fmtBRL(lucro);
     lucroEl.className = 'kpi-value mono ' + (lucro >= 0 ? 'pos' : 'neg');
-    document.getElementById('kpiRoi').textContent = `ROI: ${roi.toFixed(1)}%`;
-
+    document.getElementById('kpiRoi').textContent = `ROI: ${totalApostado > 0 ? ((lucro / totalApostado) * 100).toFixed(1) : '0.0'}%`;
     document.getElementById('kpiUnidade').textContent = fmtBRL(unid);
     document.getElementById('kpiGestaoPct').textContent = `${state.stakePct}% da banca`;
-    document.getElementById('kpiWinRate').textContent = `${winRate.toFixed(0)}%`;
+    document.getElementById('kpiWinRate').textContent = `${(wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : 0}%`;
     document.getElementById('kpiRecord').textContent = `${wins}W - ${losses}L`;
-
     document.getElementById('pillHalf').textContent = fmtBRL(unid * 0.5);
     document.getElementById('pillOne').textContent = fmtBRL(unid);
     document.getElementById('pillTwo').textContent = fmtBRL(unid * 2);
+
+    const stEntries = Object.entries(stratMap).filter(([,v]) => (v.w + v.l) > 0);
+    document.getElementById('strategySummary').innerHTML = stEntries.length
+      ? 'Por estratégia: ' + stEntries.map(([k, v]) => `<strong style="color:var(--text);">${k}</strong> (${v.w}W/${v.l}L: <span class="mono ${v.pnl>=0?'pos':'neg'}">${v.pnl>=0?'+':''}${fmtBRL(v.pnl)}</span>)`).join(' • ')
+      : '';
 
     const alertBox = document.getElementById('dailyAlert');
     const metaVal = state.bancaIni * (state.metaDia / 100);
     const stopVal = state.bancaIni * (state.stopDia / 100);
     if (lucroHoje >= metaVal && metaVal > 0) {
       alertBox.className = 'alert-box alert-win show';
-      alertBox.innerHTML = `<span>🎯 Meta diária batida (+${fmtBRL(lucroHoje)})! Considere guardar o lucro na aba 99Pay.</span>`;
+      alertBox.innerHTML = `<span>🎯 Meta diária batida (+${fmtBRL(lucroHoje)})!</span>`;
     } else if (lucroHoje <= -stopVal && stopVal > 0) {
       alertBox.className = 'alert-box alert-stop show';
-      alertBox.innerHTML = `<span>🛑 Stop Loss diário atingido (${fmtBRL(lucroHoje)}). Pare as operações hoje para proteger sua banca.</span>`;
-    } else {
-      alertBox.className = 'alert-box';
-    }
+      alertBox.innerHTML = `<span>🛑 Stop Loss diário atingido (${fmtBRL(lucroHoje)}).</span>`;
+    } else alertBox.className = 'alert-box';
 
-    const filter = document.getElementById('filterBet').value;
-    const filtered = state.bets.filter(b => filter === 'ALL' || b.status === filter);
-    const tbody = document.getElementById('betTableBody');
-    tbody.innerHTML = filtered.length ? filtered.map(b => {
+    const pFilter = document.getElementById('filterBetPeriod').value;
+    const sFilter = document.getElementById('filterBet').value;
+    const filtered = state.bets.filter(b => (pFilter === 'ALL' || b.date === hoje) && (sFilter === 'ALL' || b.status === sFilter));
+    document.getElementById('betTableBody').innerHTML = filtered.length ? filtered.map(b => {
       const badge = b.status === 'GREEN' ? '<span class="badge b-green">Green</span>' :
-                    b.status === 'RED' ? '<span class="badge b-red">Red</span>' :
-                    '<span class="badge b-pend">Pendente</span>';
+                    b.status === 'RED' ? '<span class="badge b-red">Red</span>' : '<span class="badge b-pend">Pendente</span>';
       const ret = b.status === 'GREEN' ? `+${fmtBRL(b.valor * (b.odd - 1))}` :
                   b.status === 'RED' ? `-${fmtBRL(b.valor)}` : fmtBRL(b.valor * b.odd);
       return `<tr>
         <td>${b.date}</td>
-        <td><strong>${b.jogo}</strong><br><span style="color:var(--muted);font-size:11px;">${b.mercado}</span></td>
+        <td><strong>${b.jogo}</strong> <span class="badge b-fii">${b.estrategia || 'Geral'}</span><br><span style="color:var(--muted);font-size:11px;">${b.mercado}</span></td>
         <td class="mono">${b.odd.toFixed(2)}</td>
         <td class="mono">${fmtBRL(b.valor)}</td>
         <td class="mono ${b.status==='GREEN'?'pos':b.status==='RED'?'neg':''}">${ret}</td>
         <td>${badge}</td>
         <td>
-          ${b.status === 'PENDING' ? `
-            <button class="btn btn-sm" onclick="setBetStatus(${b.id},'GREEN')">✅</button>
-            <button class="btn btn-sm" onclick="setBetStatus(${b.id},'RED')">❌</button>
-          ` : ''}
+          ${b.status === 'PENDING' ? `<button class="btn btn-sm" onclick="setBetStatus(${b.id},'GREEN')">✅</button><button class="btn btn-sm" onclick="setBetStatus(${b.id},'RED')">❌</button>` : ''}
           <button class="btn btn-sm btn-danger" onclick="delBet(${b.id})">🗑️</button>
         </td>
       </tr>`;
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma aposta registrada ainda.</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma aposta neste filtro.</td></tr>';
+
+    renderBancaChart();
   }
 
   /* ===== 99PAY ===== */
   function save99Cfg() {
     state.pay99.modo = parseFloat(document.getElementById('cfg99Modo').value) || 1.10;
     state.pay99.meta = parseFloat(document.getElementById('cfg99Meta').value) || 5000;
-    saveState();
-    render99Pay();
+    saveState(); render99Pay();
   }
 
   function add99Op() {
     const tipo = document.getElementById('op99Tipo').value;
     const valor = parseFloat(document.getElementById('op99Valor').value);
-    const desc = document.getElementById('op99Desc').value.trim() || (tipo === 'DEPOSITO' ? 'Aporte na 99Pay' : tipo === 'RENDIMENTO' ? 'Rendimento diário' : 'Resgate');
+    const desc = document.getElementById('op99Desc').value.trim() || (tipo === 'DEPOSITO' ? 'Aporte na 99Pay' : tipo === 'RENDIMENTO' ? 'Rendimento' : 'Resgate');
     if (!valor || valor <= 0) return alert('Informe um valor válido.');
-
-    state.pay99.ops.unshift({ id: Date.now(), date: todayStr(), tipo, valor, desc });
+    state.pay99.ops.unshift({ id: Date.now(), date: todayStr(), isoDate: todayISO(), tipo, valor, desc });
     document.getElementById('op99Valor').value = '';
     document.getElementById('op99Desc').value = '';
-    saveState();
-    render99Pay();
+    saveState(); render99Pay();
   }
 
-  function del99Op(id) {
-    state.pay99.ops = state.pay99.ops.filter(x => x.id !== id);
-    saveState();
-    render99Pay();
-  }
+  function del99Op(id) { state.pay99.ops = state.pay99.ops.filter(x => x.id !== id); saveState(); render99Pay(); }
 
   function calc99MonthlyGain(saldo, mult) {
-    const taxaBaseMensal = Math.pow(1 + CDI_ANUAL * mult, 1/12) - 1;
-    const taxaExcMensal = Math.pow(1 + CDI_ANUAL * 0.80, 1/12) - 1;
-    if (saldo <= 5000) return saldo * taxaBaseMensal;
-    return (5000 * taxaBaseMensal) + ((saldo - 5000) * taxaExcMensal);
+    const taxaBase = Math.pow(1 + CDI_ANUAL * mult, 1/12) - 1;
+    const taxaExc = Math.pow(1 + CDI_ANUAL * 0.80, 1/12) - 1;
+    return saldo <= 5000 ? saldo * taxaBase : (5000 * taxaBase) + ((saldo - 5000) * taxaExc);
   }
 
   function render99Pay() {
-    let saldo = 0;
+    let saldo = 0, lastDepIso = '';
     state.pay99.ops.forEach(op => {
       if (op.tipo === 'RESGATE') saldo -= op.valor;
       else saldo += op.valor;
+      if (op.tipo === 'DEPOSITO' && !lastDepIso) lastDepIso = op.isoDate || '';
     });
     saldo = Math.max(0, saldo);
-
     const mult = state.pay99.modo;
     const ganhoMes = calc99MonthlyGain(saldo, mult);
-    const ganhoDia = ganhoMes / 21;
     const pctMeta = Math.min(100, (saldo / state.pay99.meta) * 100);
 
+    const depAlert = document.getElementById('aporteAlert99');
+    if (!lastDepIso) {
+      depAlert.className = 'alert-box alert-warn show';
+      depAlert.innerHTML = `<span>🟡 <strong>Lembrete de aporte:</strong> nenhum depósito registrado ainda no cofrinho 99Pay.</span>`;
+    } else {
+      const daysSince = Math.floor((Date.now() - new Date(lastDepIso + 'T12:00:00').getTime()) / (1000 * 60 * 60 * 24));
+      if (daysSince >= 7) {
+        depAlert.className = 'alert-box alert-warn show';
+        depAlert.innerHTML = `<span>🟡 <strong>Aporte recorrente:</strong> já faz ${daysSince} dia(s) desde o último depósito (${fmtISODate(lastDepIso)}).</span>`;
+      } else depAlert.className = 'alert-box';
+    }
+
     document.getElementById('kpi99Total').textContent = fmtBRL(saldo);
-    document.getElementById('kpi99Faixa').textContent = saldo > 5000 ? 'Até R$ 5k: ' + Math.round(mult*100) + '% | Acima: 80%' : `Faixa ativa: ${Math.round(mult*100)}% do CDI`;
-    document.getElementById('kpi99Dia').textContent = '+ ' + fmtBRL(ganhoDia);
+    document.getElementById('kpi99Faixa').textContent = saldo > 5000 ? `Até R$ 5k: ${Math.round(mult*100)}% | Acima: 80%` : `Faixa ativa: ${Math.round(mult*100)}% do CDI`;
+    document.getElementById('kpi99Dia').textContent = '+ ' + fmtBRL(ganhoMes / 21);
     document.getElementById('kpi99Mes').textContent = '+ ' + fmtBRL(ganhoMes);
     document.getElementById('kpi99MetaPct').textContent = pctMeta.toFixed(1) + '%';
     document.getElementById('kpi99MetaVal').textContent = 'Alvo: ' + fmtBRL(state.pay99.meta);
@@ -2416,33 +2244,45 @@
 
     const aporte = parseFloat(document.getElementById('sim99Aporte').value) || 0;
     const meses = parseInt(document.getElementById('sim99Meses').value) || 12;
-    let simSaldo = saldo;
-    let totalAportado = saldo;
-    for (let m = 0; m < meses; m++) {
-      simSaldo += calc99MonthlyGain(simSaldo, mult) + aporte;
-      totalAportado += aporte;
-    }
+    let simSaldo = saldo, totalAportado = saldo;
+    for (let m = 0; m < meses; m++) { simSaldo += calc99MonthlyGain(simSaldo, mult) + aporte; totalAportado += aporte; }
     document.getElementById('sim99Inv').textContent = fmtBRL(totalAportado);
     document.getElementById('sim99Juros').textContent = '+ ' + fmtBRL(simSaldo - totalAportado);
     document.getElementById('sim99Final').textContent = fmtBRL(simSaldo);
 
-    const tbody = document.getElementById('table99Body');
-    tbody.innerHTML = state.pay99.ops.length ? state.pay99.ops.map(op => {
+    const ganhoContaLivre = calc99MonthlyGain(saldo, 1.05);
+    document.getElementById('comp99Box').innerHTML = `Comparação hoje (saldo ${fmtBRL(saldo)}): Cofrinho atual rende ~<strong>${fmtBRL(ganhoMes)}/mês</strong> vs. Saldo em conta (105% CDI) ~<strong>${fmtBRL(ganhoContaLivre)}/mês</strong>.`;
+
+    document.getElementById('table99Body').innerHTML = state.pay99.ops.length ? state.pay99.ops.map(op => {
       const isOut = op.tipo === 'RESGATE';
       const badge = op.tipo === 'DEPOSITO' ? '<span class="badge b-green">Depósito</span>' :
-                    op.tipo === 'RENDIMENTO' ? '<span class="badge b-pend">Rendimento</span>' :
-                    '<span class="badge b-red">Resgate</span>';
-      return `<tr>
-        <td>${op.date}</td>
-        <td>${badge}</td>
-        <td>${op.desc}</td>
-        <td class="mono ${isOut?'neg':'pos'}">${isOut?'-':'+'} ${fmtBRL(op.valor)}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="del99Op(${op.id})">🗑️</button></td>
-      </tr>`;
-    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma movimentação na 99Pay ainda.</td></tr>';
+                    op.tipo === 'RENDIMENTO' ? '<span class="badge b-pend">Rendimento</span>' : '<span class="badge b-red">Resgate</span>';
+      return `<tr><td>${op.date}</td><td>${badge}</td><td>${op.desc}</td><td class="mono ${isOut?'neg':'pos'}">${isOut?'-':'+'} ${fmtBRL(op.valor)}</td><td><button class="btn btn-sm btn-danger" onclick="del99Op(${op.id})">🗑️</button></td></tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma movimentação ainda.</td></tr>';
   }
 
   /* ===== INVESTIMENTOS B3 ===== */
+  function saveInvestCfg() {
+    state.investCfg.metaDivMes = parseFloat(document.getElementById('cfgMetaDivMes').value) || 200;
+    state.investCfg.alvoFii = Math.min(100, Math.max(0, parseFloat(document.getElementById('cfgAlvoFii').value) || 60));
+    saveState(); renderAssets();
+  }
+
+  function addRealDividend() {
+    const val = parseFloat(document.getElementById('divRealValor').value);
+    const desc = document.getElementById('divRealDesc').value.trim() || 'Provento B3';
+    if (!val || val <= 0) return alert('Informe o valor recebido.');
+    state.investCfg.realDivs.unshift({ id: Date.now(), date: todayStr(), val, desc });
+    document.getElementById('divRealValor').value = '';
+    document.getElementById('divRealDesc').value = '';
+    saveState(); renderAssets();
+  }
+
+  function delRealDividend(id) {
+    state.investCfg.realDivs = state.investCfg.realDivs.filter(d => d.id !== id);
+    saveState(); renderAssets();
+  }
+
   function fillAsset(ticker, tipo, preco, dy) {
     document.getElementById('invTicker').value = ticker;
     document.getElementById('invTipo').value = tipo;
@@ -2457,68 +2297,71 @@
     const qtd = parseInt(document.getElementById('invQtd').value);
     const preco = parseFloat(document.getElementById('invPreco').value);
     const dy = parseFloat(document.getElementById('invDy').value) || 0;
-
     if (!ticker || !qtd || !preco) return alert('Preencha Ticker, Quantidade e Preço.');
-
     const existing = state.assets.find(a => a.ticker === ticker);
     if (existing) {
       const novoTotal = (existing.qtd * existing.preco) + (qtd * preco);
-      existing.qtd += qtd;
-      existing.preco = novoTotal / existing.qtd;
+      existing.qtd += qtd; existing.preco = novoTotal / existing.qtd;
       if (dy > 0) existing.dy = dy;
-    } else {
-      state.assets.push({ id: Date.now(), ticker, tipo, qtd, preco, dy });
-    }
-
-    document.getElementById('invTicker').value = '';
-    document.getElementById('invQtd').value = '';
-    document.getElementById('invPreco').value = '';
-    saveState();
-    renderAssets();
+    } else state.assets.push({ id: Date.now(), ticker, tipo, qtd, preco, dy });
+    ['invTicker','invQtd','invPreco'].forEach(id => document.getElementById(id).value = '');
+    saveState(); renderAssets();
   }
 
-  function delAsset(id) {
-    state.assets = state.assets.filter(a => a.id !== id);
-    saveState();
-    renderAssets();
-  }
+  function delAsset(id) { state.assets = state.assets.filter(a => a.id !== id); saveState(); renderAssets(); }
 
   function renderAssets() {
     let total = 0, divAno = 0, totalFii = 0, totalAcao = 0;
     state.assets.forEach(a => {
       const val = a.qtd * a.preco;
-      total += val;
-      divAno += val * (a.dy / 100);
-      if (a.tipo === 'FII') totalFii += val;
-      else totalAcao += val;
+      total += val; divAno += val * (a.dy / 100);
+      if (a.tipo === 'FII') totalFii += val; else totalAcao += val;
     });
-
     const divMes = divAno / 12;
     const yieldMedio = total > 0 ? (divAno / total) * 100 : 0;
     const pctFii = total > 0 ? Math.round((totalFii / total) * 100) : 0;
     const pctAcao = total > 0 ? 100 - pctFii : 0;
+    const alvoFii = state.investCfg.alvoFii;
+    const alvoAcao = 100 - alvoFii;
+    const realTotal = (state.investCfg.realDivs || []).reduce((s, d) => s + d.val, 0);
 
     document.getElementById('kpiPatrimonio').textContent = fmtBRL(total);
     document.getElementById('kpiQtdAtivos').textContent = `${state.assets.length} ativos na carteira`;
     document.getElementById('kpiDivMes').textContent = fmtBRL(divMes);
     document.getElementById('kpiYieldMedio').textContent = `DY médio: ${yieldMedio.toFixed(1)}% a.a.`;
-    document.getElementById('kpiDivAno').textContent = fmtBRL(divAno);
+    document.getElementById('kpiDivReal').textContent = fmtBRL(realTotal);
     document.getElementById('kpiSplit').textContent = `${pctFii}% / ${pctAcao}%`;
+    document.getElementById('kpiTargetSplit').textContent = `Alvo: ${alvoFii}% / ${alvoAcao}%`;
 
-    const tbody = document.getElementById('assetTableBody');
-    tbody.innerHTML = state.assets.length ? state.assets.map(a => {
+    const rebBox = document.getElementById('rebalanceAlert');
+    if (total > 0 && Math.abs(pctFii - alvoFii) >= 10) {
+      rebBox.className = 'alert-box alert-warn show';
+      rebBox.innerHTML = `<span>⚖️ <strong>Rebalanceamento:</strong> carteira em ${pctFii}% FIIs / ${pctAcao}% Ações (alvo ${alvoFii}% / ${alvoAcao}%).</span>`;
+    } else rebBox.className = 'alert-box';
+
+    const metaDiv = state.investCfg.metaDivMes || 200;
+    const pctDiv = Math.min(100, (divMes / metaDiv) * 100);
+    document.getElementById('progressDiv').style.width = pctDiv + '%';
+    const faltaRenda = Math.max(0, metaDiv - divMes);
+    const faltaPatrimonio = yieldMedio > 0 ? (faltaRenda * 12) / (yieldMedio / 100) : 0;
+    document.getElementById('divGoalInfo').textContent = faltaRenda > 0
+      ? `Meta mensal: ${fmtBRL(metaDiv)} (${pctDiv.toFixed(0)}%) • Falta ${fmtBRL(faltaRenda)}/mês (~${fmtBRL(faltaPatrimonio)} investidos no DY médio atual).`
+      : `🎉 Meta de renda passiva mensal de ${fmtBRL(metaDiv)} atingida!`;
+
+    document.getElementById('divRealList').innerHTML = (state.investCfg.realDivs || []).length
+      ? 'Recebidos: ' + state.investCfg.realDivs.slice(0, 6).map(d => `<span class="badge b-green" style="margin:2px;">${d.desc}: +${fmtBRL(d.val)} (${d.date}) <a href="javascript:void(0)" onclick="delRealDividend(${d.id})" style="color:inherit;text-decoration:none;">✕</a></span>`).join('')
+      : '';
+
+    document.getElementById('assetTableBody').innerHTML = state.assets.length ? state.assets.map(a => {
       const tot = a.qtd * a.preco;
       const dMes = (tot * (a.dy / 100)) / 12;
       return `<tr>
-        <td><strong>${a.ticker}</strong></td>
-        <td><span class="badge ${a.tipo==='FII'?'b-fii':'b-green'}">${a.tipo}</span></td>
-        <td class="mono">${a.qtd}</td>
-        <td class="mono">${fmtBRL(a.preco)}</td>
-        <td class="mono"><strong>${fmtBRL(tot)}</strong></td>
-        <td class="mono pos">+ ${fmtBRL(dMes)}/mês</td>
+        <td><strong>${a.ticker}</strong></td><td><span class="badge ${a.tipo==='FII'?'b-fii':'b-green'}">${a.tipo}</span></td>
+        <td class="mono">${a.qtd}</td><td class="mono">${fmtBRL(a.preco)}</td>
+        <td class="mono"><strong>${fmtBRL(tot)}</strong></td><td class="mono pos">+ ${fmtBRL(dMes)}/mês</td>
         <td><button class="btn btn-sm btn-danger" onclick="delAsset(${a.id})">🗑️</button></td>
       </tr>`;
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhum ativo cadastrado. Use os botões rápidos acima para simular!</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhum ativo cadastrado.</td></tr>';
   }
 
   /* ===== BACKUP ===== */
@@ -2535,26 +2378,14 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      try {
-        state = JSON.parse(ev.target.result);
-        saveState();
-        loadState();
-        alert('Backup restaurado com sucesso!');
-      } catch (err) {
-        alert('Arquivo inválido.');
-      }
+      try { state = JSON.parse(ev.target.result); saveState(); loadState(); alert('Backup restaurado!'); }
+      catch (err) { alert('Arquivo inválido.'); }
     };
     reader.readAsText(file);
   }
 
   function renderAll() {
-    renderStock();
-    renderPizza();
-    renderComboSim();
-    renderBarter();
-    renderBanca();
-    render99Pay();
-    renderAssets();
+    renderStock(); renderPizza(); renderComboSim(); renderBarter(); renderBanca(); render99Pay(); renderAssets();
   }
 
   loadState();
