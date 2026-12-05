@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>King Ventura & Gestão Pro • Pizzaria, Estoque & Finanças</title>
+  <title>King Ventura & Gestão Pro • Cardápio, Estoque & Finanças</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -146,17 +146,12 @@
       border: 1px solid var(--border);
       margin-bottom: 18px;
     }
-    @media (max-width: 680px) {
-      .tabs { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 420px) {
-      .tabs { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 680px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 420px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
     .tab-btn {
       border: none; background: transparent; color: var(--muted);
       padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 12px;
       cursor: pointer; transition: 0.2s; font-family: inherit; text-align: center;
-      position: relative;
     }
     .tab-btn[data-tab="pizza"].active { background: var(--pizza); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
     .tab-btn[data-tab="estoque"].active { background: var(--purple); color: #fff; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3); }
@@ -221,7 +216,6 @@
     .alert-box.show { display: flex; }
     .alert-win { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
     .alert-stop { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
-    .alert-warn { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); }
 
     /* Tables */
     .table-wrap { overflow-x: auto; margin-top: 10px; }
@@ -327,9 +321,9 @@
         <div class="kpi-sub" id="kpiPizzaQtdVendas">0 pedidos registrados</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Gastos & Insumos</div>
+        <div class="kpi-label">Gastos & Despesas</div>
         <div class="kpi-value mono neg" id="kpiPizzaOut">R$ 0,00</div>
-        <div class="kpi-sub" id="kpiPizzaQtdGastos">0 saídas registradas</div>
+        <div class="kpi-sub" id="kpiPizzaDiarias">Diárias: R$ 0,00</div>
       </div>
       <div class="card">
         <div class="kpi-label">Lucro Líquido</div>
@@ -346,14 +340,17 @@
     <div class="grid-2">
       <!-- Lançamento Pizzaria com Baixa Automática -->
       <div class="card">
-        <div class="section-title"><span>🍕 Lançar Venda ou Gasto</span></div>
+        <div class="section-title"><span>🍕 Lançar Venda ou Despesa</span></div>
         <div class="chip-list">
-          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pizza Grande 35cm',55)">+ Grande 35cm</button>
-          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pizza Brotinho 25cm',32)">+ Brotinho 25cm</button>
-          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Combo 10% OFF + Refri',75)">+ Combo</button>
-          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Insumos / Queijo / Calabresa','')">- Compra Insumos</button>
-          <button class="chip" onclick="quickPizza('GASTO','Embalagens & Gás','Caixas 25cm/35cm / Gás','')">- Embalagens/Gás</button>
-          <button class="chip" onclick="quickPizza('GASTO','Entregas & Motoboy','Taxa Entrega / Gasolina','')">- Entrega</button>
+          <button class="chip" onclick="quickPizza('GASTO','Diária Entregador','Diária Entregador','')">- Diária Entregador</button>
+          <button class="chip" onclick="quickPizza('GASTO','Diária Cozinha','Diária Cozinha','')">- Diária Cozinha</button>
+          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Muçarela / Calabresa / Catupiry','')">- Insumos</button>
+          <button class="chip" onclick="quickPizza('GASTO','Bebidas','Compra Fardo Refrigerantes (Coca/Fanta/Guaraná)','')">- Bebidas</button>
+          <button class="chip" onclick="quickPizza('GASTO','Embalagens & Plásticos','Caixas / Sacolas Plásticas / Filme PVC','')">- Embalagem/Plástico</button>
+          <button class="chip" onclick="quickPizza('GASTO','Limpeza & Sacos de Lixo','Detergente / Desinfetante / Sacos de Lixo','')">- Limpeza/Lixo</button>
+          <button class="chip" onclick="quickPizza('GASTO','Gás, Água & Luz','Recarga Gás / Conta de Luz / Água','')">- Água/Luz/Gás</button>
+          <button class="chip" onclick="quickPizza('GASTO','Aluguel','Aluguel Espaço Pizzaria','')">- Aluguel</button>
+          <button class="chip" onclick="quickPizza('GASTO','Funcionário & Salário','Pagamento Funcionário','')">- Funcionário</button>
         </div>
 
         <div class="form-grid">
@@ -361,35 +358,60 @@
             <label>Tipo</label>
             <select id="pzTipo" onchange="toggleRecipeSelect()">
               <option value="VENDA">🟢 Entrada (Venda / Pedido)</option>
-              <option value="GASTO">🔴 Saída (Gasto / Insumo)</option>
+              <option value="GASTO">🔴 Saída (Despesa / Compra)</option>
             </select>
           </div>
           <div class="field">
             <label>Categoria</label>
             <select id="pzCat">
               <option value="Vendas & Pedidos">Vendas & Pedidos</option>
+              <option value="Diária Entregador">Diária Entregador</option>
+              <option value="Diária Cozinha">Diária Cozinha</option>
+              <option value="Funcionário & Salário">Funcionário & Salário</option>
               <option value="Insumos & Massa">Insumos & Massa</option>
               <option value="Recheios & Catupiry">Recheios & Catupiry</option>
               <option value="Bebidas">Bebidas</option>
-              <option value="Embalagens & Gás">Embalagens & Gás</option>
+              <option value="Embalagens & Plásticos">Embalagens & Plásticos</option>
+              <option value="Limpeza & Sacos de Lixo">Limpeza & Sacos de Lixo</option>
+              <option value="Gás, Água & Luz">Gás, Água & Luz</option>
+              <option value="Aluguel">Aluguel</option>
               <option value="Entregas & Motoboy">Entregas & Motoboy</option>
               <option value="Marketing & Anúncios">Marketing & Anúncios</option>
               <option value="Outros">Outros</option>
             </select>
           </div>
-          <div class="field" id="pzRecipeWrap">
-            <label>Baixar Receita do Estoque</label>
+
+          <div class="field" id="pzRecipeWrap" style="grid-column: span 2;">
+            <label>Pizza / Sabor 1 (Baixa Estoque)</label>
             <select id="pzRecipeId" onchange="onSelectRecipeForSale()">
-              <option value="">-- Não baixar estoque --</option>
+              <option value="">-- Sem pizza (ou não baixar) --</option>
+            </select>
+          </div>
+          <div class="field" id="pzRecipe2Wrap" style="grid-column: span 2;">
+            <label>Sabor 2 (Opcional — Meia a Meia Grande 35cm)</label>
+            <select id="pzRecipeId2" onchange="onSelectRecipeForSale()">
+              <option value="">-- Pizza Inteira (1 Sabor) --</option>
             </select>
           </div>
           <div class="field" id="pzQtdWrap">
             <label>Qtd Pizzas</label>
-            <input type="number" id="pzQtdPizza" min="1" value="1">
+            <input type="number" id="pzQtdPizza" min="1" value="1" oninput="onSelectRecipeForSale()">
           </div>
+
+          <div class="field" id="pzDrinkWrap">
+            <label>🥤 Refrigerante (Opcional)</label>
+            <select id="pzDrinkId" onchange="onSelectRecipeForSale()">
+              <option value="">-- Sem bebida --</option>
+            </select>
+          </div>
+          <div class="field" id="pzDrinkQtdWrap">
+            <label>Qtd Bebidas</label>
+            <input type="number" id="pzQtdDrink" min="1" value="1" oninput="onSelectRecipeForSale()">
+          </div>
+
           <div class="field">
             <label>Valor Total (R$)</label>
-            <input type="number" id="pzValor" step="0.50" placeholder="55.00">
+            <input type="number" id="pzValor" step="0.50" placeholder="40.00">
           </div>
           <div class="field">
             <label>Data</label>
@@ -397,7 +419,7 @@
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>Descrição</label>
-            <input type="text" id="pzDesc" placeholder="Ex: 1 Calabresa Grande 35cm - Residencial Tarumã">
+            <input type="text" id="pzDesc" placeholder="Ex: Diária Entregador #1 / Diária Cozinha">
           </div>
         </div>
         <button class="btn btn-pizza" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addPizzaOp()">Salvar Lançamento</button>
@@ -406,7 +428,7 @@
       <!-- Resumo por Categoria -->
       <div class="card">
         <div class="section-title">
-          <span>📊 Gastos por Categoria</span>
+          <span>📊 Despesas por Categoria</span>
           <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
         </div>
         <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -420,7 +442,7 @@
         <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
           <option value="ALL">Todos</option>
           <option value="VENDA">Somente Vendas</option>
-          <option value="GASTO">Somente Gastos</option>
+          <option value="GASTO">Somente Despesas</option>
         </select>
       </div>
       <div class="table-wrap">
@@ -449,7 +471,7 @@
       <div class="card">
         <div class="kpi-label">Itens no Estoque</div>
         <div class="kpi-value mono purple-txt" id="kpiStkTotal">0</div>
-        <div class="kpi-sub">Insumos & embalagens</div>
+        <div class="kpi-sub">Insumos, bebidas e suprimentos</div>
       </div>
       <div class="card">
         <div class="kpi-label">Alertas de Reposição</div>
@@ -457,41 +479,46 @@
         <div class="kpi-sub">Itens acabando ou zerados</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Fichas Técnicas</div>
+        <div class="kpi-label">Sabores + Bebidas</div>
         <div class="kpi-value mono" id="kpiStkRecipes">0</div>
-        <div class="kpi-sub">Receitas configuradas</div>
+        <div class="kpi-sub">24 pizzas + 5 refrigerantes</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Capacidade Calabresa G</div>
-        <div class="kpi-value mono pos" id="kpiStkCap">0 un</div>
-        <div class="kpi-sub">Pizzas possíveis hoje</div>
+        <div class="kpi-label">Capacidade Muçarela</div>
+        <div class="kpi-value mono pos" id="kpiStkCap">0 G / 0 B</div>
+        <div class="kpi-sub">250g Grande • 130g Brotinho</div>
       </div>
     </div>
 
     <div class="grid-2">
       <!-- Cadastrar Novo Insumo -->
       <div class="card">
-        <div class="section-title"><span>📦 Cadastrar Novo Insumo no Estoque</span></div>
+        <div class="section-title">
+          <span>📦 Cadastrar Novo Insumo / Suprimento</span>
+          <button class="btn btn-sm" onclick="restoreDefaultCatalog()" title="Restaurar cardápio e suprimentos padrão">🔄 Restaurar Padrão</button>
+        </div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
-            <label>Nome do Produto / Ingrediente</label>
-            <input type="text" id="stkNome" placeholder="Ex: Mussarela, Massa Brotinho 25cm, Molho">
+            <label>Nome do Produto / Suprimento</label>
+            <input type="text" id="stkNome" placeholder="Ex: Detergente, Papel Toalha, Cheddar">
           </div>
           <div class="field">
             <label>Unidade</label>
             <select id="stkUn">
+              <option value="un">Unidades (un)</option>
               <option value="g">Gramas (g)</option>
               <option value="ml">Mililitros (ml)</option>
-              <option value="un">Unidades (un)</option>
+              <option value="rolo">Rolos (rolo)</option>
+              <option value="pct">Pacotes (pct)</option>
             </select>
           </div>
           <div class="field">
             <label>Qtd Atual em Estoque</label>
-            <input type="number" id="stkQtd" step="1" placeholder="2000">
+            <input type="number" id="stkQtd" step="1" placeholder="10">
           </div>
           <div class="field">
             <label>Avisar Abaixo de (Mín.)</label>
-            <input type="number" id="stkMin" step="1" placeholder="500">
+            <input type="number" id="stkMin" step="1" placeholder="3">
           </div>
         </div>
         <button class="btn btn-purple" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addStockItem()">Adicionar ao Estoque</button>
@@ -499,15 +526,22 @@
 
       <!-- Montar Ficha Técnica (Receita) -->
       <div class="card">
-        <div class="section-title"><span>📋 Criar Ficha Técnica (Receita por Pizza)</span></div>
+        <div class="section-title"><span>📋 Criar Nova Ficha Técnica (Sabor)</span></div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
             <label>Nome da Pizza / Tamanho</label>
-            <input type="text" id="recNome" placeholder="Ex: Frango c/ Catupiry Grande 35cm">
+            <input type="text" id="recNome" placeholder="Ex: Moda da Casa Grande 35cm">
+          </div>
+          <div class="field">
+            <label>Tamanho</label>
+            <select id="recSize">
+              <option value="G">Grande 35cm</option>
+              <option value="B">Brotinho 25cm</option>
+            </select>
           </div>
           <div class="field">
             <label>Preço Venda (R$)</label>
-            <input type="number" id="recPreco" step="0.50" placeholder="58.00">
+            <input type="number" id="recPreco" step="0.50" placeholder="45.00">
           </div>
         </div>
 
@@ -528,14 +562,14 @@
     <!-- Tabela de Estoque Atual -->
     <div class="card" style="margin-bottom:16px;">
       <div class="section-title">
-        <span>🏭 Controle de Estoque em Tempo Real</span>
-        <span style="font-size:11px; color:var(--muted);">Use <strong>+ Repor</strong> quando comprar mercadoria</span>
+        <span>🏭 Controle de Estoque & Suprimentos em Tempo Real</span>
+        <span style="font-size:11px; color:var(--muted);">Inclui insumos, bebidas, embalagens plásticas, limpeza e sacos de lixo</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Insumo</th>
+              <th>Item / Suprimento</th>
               <th>Estoque Atual</th>
               <th>Mínimo Alerta</th>
               <th>Status</th>
@@ -549,7 +583,14 @@
 
     <!-- Lista de Fichas Técnicas Cadastradas -->
     <div class="card">
-      <div class="section-title"><span>🍕 Fichas Técnicas Cadastradas (Baixa Automática)</span></div>
+      <div class="section-title">
+        <span>🍕 Fichas Técnicas do Cardápio (24 Sabores)</span>
+        <select id="filterRecipeSize" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderStock()">
+          <option value="ALL">Todos os Tamanhos (24)</option>
+          <option value="G">Grandes 35cm (11)</option>
+          <option value="B">Brotinhos 25cm (13)</option>
+        </select>
+      </div>
       <div id="recipesListContainer" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:12px;"></div>
     </div>
   </div>
@@ -876,34 +917,266 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'king_ventura_gestao_pro_v5';
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v9';
   const CDI_ANUAL = 0.1365;
 
   const DEFAULT_STOCK = [
     { id: 'stk_massa_g', nome: 'Massa Grande 35cm', un: 'un', qtd: 20, min: 5 },
+    { id: 'stk_massa_b', nome: 'Massa Brotinho 25cm', un: 'un', qtd: 25, min: 6 },
     { id: 'stk_emb_g', nome: 'Embalagem Grande 35cm', un: 'un', qtd: 25, min: 6 },
-    { id: 'stk_catupiry', nome: 'Catupiry (Borda)', un: 'g', qtd: 3000, min: 600 },
-    { id: 'stk_molho', nome: 'Molho de Tomate', un: 'ml', qtd: 2000, min: 400 },
-    { id: 'stk_mussarela', nome: 'Mussarela', un: 'g', qtd: 5000, min: 1000 },
-    { id: 'stk_calabresa', nome: 'Calabresa', un: 'g', qtd: 4000, min: 800 },
+    { id: 'stk_emb_b', nome: 'Embalagem Brotinho 25cm', un: 'un', qtd: 30, min: 8 },
+    { id: 'stk_sacola_plast', nome: 'Sacolas Plásticas Delivery', un: 'un', qtd: 100, min: 25 },
+    { id: 'stk_plast_filme', nome: 'Plástico Filme / Saquinhos Molho', un: 'pct', qtd: 5, min: 2 },
+    { id: 'stk_saco_lixo', nome: 'Sacos de Lixo (Rolo/Pct)', un: 'rolo', qtd: 4, min: 1 },
+    { id: 'stk_limpeza', nome: 'Kit Limpeza (Detergente / Desinfetante)', un: 'un', qtd: 6, min: 2 },
+    { id: 'stk_coca_2l', nome: 'Coca-Cola 2 Litros', un: 'un', qtd: 12, min: 3, sellPrice: 16.00 },
+    { id: 'stk_guarana_1l', nome: 'Guaraná Antarctica 1 Litro', un: 'un', qtd: 12, min: 3, sellPrice: 10.00 },
+    { id: 'stk_coca_lata', nome: 'Coca-Cola Lata 310ml', un: 'un', qtd: 24, min: 6, sellPrice: 6.00 },
+    { id: 'stk_fanta_lata', nome: 'Fanta Lata 310ml', un: 'un', qtd: 18, min: 5, sellPrice: 6.00 },
+    { id: 'stk_guarana_lata', nome: 'Guaraná Antarctica Lata 310ml', un: 'un', qtd: 18, min: 5, sellPrice: 6.00 },
+    { id: 'stk_molho', nome: 'Molho de Tomate', un: 'ml', qtd: 3000, min: 500 },
+    { id: 'stk_mussarela', nome: 'Muçarela', un: 'g', qtd: 5000, min: 1000 },
+    { id: 'stk_catupiry', nome: 'Catupiry (Borda + Cobertura)', un: 'g', qtd: 3500, min: 700 },
+    { id: 'stk_calabresa', nome: 'Calabresa', un: 'g', qtd: 3000, min: 600 },
+    { id: 'stk_presunto', nome: 'Presunto', un: 'g', qtd: 2500, min: 500 },
+    { id: 'stk_frango', nome: 'Frango Desfiado', un: 'g', qtd: 2500, min: 500 },
+    { id: 'stk_lombinho', nome: 'Lombinho', un: 'g', qtd: 1500, min: 400 },
+    { id: 'stk_bacon', nome: 'Bacon', un: 'g', qtd: 1500, min: 400 },
     { id: 'stk_cebola', nome: 'Cebola', un: 'g', qtd: 2000, min: 400 },
-    { id: 'stk_azeitona', nome: 'Azeitonas', un: 'un', qtd: 100, min: 20 }
+    { id: 'stk_milho', nome: 'Milho Verde', un: 'g', qtd: 1500, min: 300 },
+    { id: 'stk_ervilha', nome: 'Ervilha', un: 'g', qtd: 1200, min: 300 },
+    { id: 'stk_tomate', nome: 'Tomate', un: 'g', qtd: 1500, min: 300 },
+    { id: 'stk_creme_leite', nome: 'Creme de Leite', un: 'g', qtd: 1500, min: 300 },
+    { id: 'stk_molho_pimenta', nome: 'Molho de Pimenta', un: 'ml', qtd: 500, min: 100 },
+    { id: 'stk_azeitona', nome: 'Azeitonas', un: 'un', qtd: 150, min: 30 },
+    { id: 'stk_oregano', nome: 'Orégano', un: 'g', qtd: 300, min: 50 }
   ];
 
   const DEFAULT_RECIPES = [
+    // ===== GRANDES 35CM - TRADICIONAIS (R$ 40,00) =====
     {
-      id: 'rec_calabresa_g',
-      nome: 'Calabresa Grande 35cm (c/ Borda)',
-      preco: 55.00,
+      id: 'g_mucarela', size: 'G', nome: 'Grande 35cm • Muçarela', preco: 40.00,
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 },
-        { stockId: 'stk_emb_g', qtd: 1 },
-        { stockId: 'stk_catupiry', qtd: 150 },
-        { stockId: 'stk_molho', qtd: 100 },
-        { stockId: 'stk_mussarela', qtd: 250 },
-        { stockId: 'stk_calabresa', qtd: 200 },
-        { stockId: 'stk_cebola', qtd: 100 },
-        { stockId: 'stk_azeitona', qtd: 5 }
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 300 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_calabresa', size: 'G', nome: 'Grande 35cm • Calabresa', preco: 40.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 200 },
+        { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_catupiry', size: 'G', nome: 'Grande 35cm • Catupiry', preco: 40.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 330 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_presunto', size: 'G', nome: 'Grande 35cm • Presunto', preco: 40.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 200 },
+        { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+
+    // ===== GRANDES 35CM - ESPECIAIS (R$ 45,00) =====
+    {
+      id: 'g_presunto_cat', size: 'G', nome: 'Grande 35cm • Presunto com Catupiry', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 180 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_calabresa_cat', size: 'G', nome: 'Grande 35cm • Calabresa com Catupiry', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 180 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_frango_cat', size: 'G', nome: 'Grande 35cm • Frango com Catupiry', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 200 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_brasileira', size: 'G', nome: 'Grande 35cm • Brasileira', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_milho', qtd: 80 },
+        { stockId: 'stk_ervilha', qtd: 80 }, { stockId: 'stk_cebola', qtd: 80 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_cremosa', size: 'G', nome: 'Grande 35cm • Cremosa', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_creme_leite', qtd: 100 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_lombo_creme', size: 'G', nome: 'Grande 35cm • Lombo ao Creme', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_lombinho', qtd: 180 },
+        { stockId: 'stk_creme_leite', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+    {
+      id: 'g_frango_milho', size: 'G', nome: 'Grande 35cm • Frango com Milho e Tomate', preco: 45.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 180 },
+        { stockId: 'stk_milho', qtd: 80 }, { stockId: 'stk_tomate', qtd: 80 },
+        { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
+      ]
+    },
+
+    // ===== BROTINHO 25CM - CLÁSSICO (R$ 15,00) =====
+    {
+      id: 'b_mucarela', size: 'B', nome: 'Brotinho 25cm • Muçarela', preco: 15.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 150 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+
+    // ===== BROTINHO 25CM - TRADICIONAIS (R$ 20,00) =====
+    {
+      id: 'b_calabresa', size: 'B', nome: 'Brotinho 25cm • Calabresa', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 100 },
+        { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_catupiry', size: 'B', nome: 'Brotinho 25cm • Catupiry', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 180 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_calabresa_cat', size: 'B', nome: 'Brotinho 25cm • Calabresa com Catupiry', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 90 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_frango_cat', size: 'B', nome: 'Brotinho 25cm • Frango com Catupiry', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 100 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_presunto', size: 'B', nome: 'Brotinho 25cm • Presunto', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 100 },
+        { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_presunto_cat', size: 'B', nome: 'Brotinho 25cm • Presunto com Catupiry', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 90 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_brasileira', size: 'B', nome: 'Brotinho 25cm • Brasileira', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_milho', qtd: 45 },
+        { stockId: 'stk_ervilha', qtd: 45 }, { stockId: 'stk_cebola', qtd: 40 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_frango_milho', size: 'B', nome: 'Brotinho 25cm • Frango com Milho e Tomate', preco: 20.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 90 },
+        { stockId: 'stk_milho', qtd: 45 }, { stockId: 'stk_tomate', qtd: 45 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+
+    // ===== BROTINHO 25CM - ESPECIAIS (R$ 23,00) =====
+    {
+      id: 'b_baiana', size: 'B', nome: 'Brotinho 25cm • Baiana', preco: 23.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 80 },
+        { stockId: 'stk_bacon', qtd: 50 }, { stockId: 'stk_molho_pimenta', qtd: 10 },
+        { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_bacon', size: 'B', nome: 'Brotinho 25cm • Bacon', preco: 23.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_bacon', qtd: 100 },
+        { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_cremosa', size: 'B', nome: 'Brotinho 25cm • Cremosa', preco: 23.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_creme_leite', qtd: 60 },
+        { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
+      ]
+    },
+    {
+      id: 'b_lombo_creme', size: 'B', nome: 'Brotinho 25cm • Lombo ao Creme', preco: 23.00,
+      items: [
+        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
+        { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_lombinho', qtd: 90 },
+        { stockId: 'stk_creme_leite', qtd: 60 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     }
   ];
@@ -1061,19 +1334,25 @@
   }
 
   /* ===== ESTOQUE & FICHAS TÉCNICAS ===== */
+  function restoreDefaultCatalog() {
+    if (!confirm('Deseja restaurar os 29 itens de estoque (insumos, bebidas, plásticos, limpeza e sacos de lixo) e os 24 sabores oficiais?')) return;
+    state.stock = JSON.parse(JSON.stringify(DEFAULT_STOCK));
+    state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+    saveState();
+    renderStock();
+    renderPizza();
+    alert('Cardápio, bebidas e suprimentos restaurados!');
+  }
+
   function addStockItem() {
     const nome = document.getElementById('stkNome').value.trim();
     const un = document.getElementById('stkUn').value;
     const qtd = parseFloat(document.getElementById('stkQtd').value) || 0;
     const min = parseFloat(document.getElementById('stkMin').value) || 0;
 
-    if (!nome) return alert('Informe o nome do insumo.');
+    if (!nome) return alert('Informe o nome do produto ou suprimento.');
 
-    state.stock.push({
-      id: 'stk_' + Date.now(),
-      nome, un, qtd, min
-    });
-
+    state.stock.push({ id: 'stk_' + Date.now(), nome, un, qtd, min });
     document.getElementById('stkNome').value = '';
     document.getElementById('stkQtd').value = '';
     document.getElementById('stkMin').value = '';
@@ -1088,7 +1367,7 @@
     const addStr = prompt(`Repor estoque de "${item.nome}" (Atual: ${item.qtd} ${item.un}).\nQuanto deseja SOMAR ao estoque?`);
     const addVal = parseFloat(addStr);
     if (!addVal || addVal <= 0) return;
-    item.qtd += addVal;
+    item.qtd = +(item.qtd + addVal).toFixed(2);
     saveState();
     renderStock();
     renderPizza();
@@ -1108,7 +1387,7 @@
   }
 
   function delStockItem(id) {
-    if (!confirm('Remover este insumo do estoque?')) return;
+    if (!confirm('Remover este item do estoque?')) return;
     state.stock = state.stock.filter(s => s.id !== id);
     saveState();
     renderStock();
@@ -1145,12 +1424,14 @@
 
   function saveRecipe() {
     const nome = document.getElementById('recNome').value.trim();
+    const size = document.getElementById('recSize').value;
     const preco = parseFloat(document.getElementById('recPreco').value) || 0;
     if (!nome) return alert('Digite o nome da pizza/tamanho.');
     if (!draftRecipeItems.length) return alert('Adicione pelo menos 1 ingrediente à ficha técnica.');
 
     state.recipes.push({
       id: 'rec_' + Date.now(),
+      size,
       nome,
       preco,
       items: [...draftRecipeItems]
@@ -1194,28 +1475,15 @@
 
     document.getElementById('kpiStkTotal').textContent = state.stock.length;
     document.getElementById('kpiStkLow').textContent = lowItems.length;
-    document.getElementById('kpiStkRecipes').textContent = state.recipes.length;
+    document.getElementById('kpiStkRecipes').textContent = `${state.recipes.length} + 5`;
 
-    // Capacidade baseada na primeira receita
-    let capText = '—';
-    if (state.recipes.length > 0) {
-      const firstRec = state.recipes[0];
-      let minPizzas = Infinity;
-      firstRec.items.forEach(it => {
-        const s = state.stock.find(x => x.id === it.stockId);
-        if (s && it.qtd > 0) {
-          minPizzas = Math.min(minPizzas, Math.floor(s.qtd / it.qtd));
-        }
-      });
-      capText = (minPizzas === Infinity ? 0 : minPizzas) + ' un';
-    }
-    document.getElementById('kpiStkCap').textContent = capText;
+    const muss = state.stock.find(s => s.id === 'stk_mussarela');
+    const mussQtd = muss ? muss.qtd : 0;
+    document.getElementById('kpiStkCap').textContent = `${Math.floor(mussQtd / 250)} G / ${Math.floor(mussQtd / 130)} B`;
 
-    // Select de ingredientes na ficha técnica
     const sel = document.getElementById('recIngSelect');
     sel.innerHTML = state.stock.map(s => `<option value="${s.id}">${s.nome} (${s.un})</option>`).join('');
 
-    // Tabela de estoque
     const tbody = document.getElementById('stockTableBody');
     tbody.innerHTML = state.stock.length ? state.stock.map(s => {
       const isZero = s.qtd <= 0;
@@ -1224,7 +1492,7 @@
                     isLow ? '<span class="badge b-pend">Acabando</span>' :
                     '<span class="badge b-green">OK</span>';
       return `<tr>
-        <td><strong>${s.nome}</strong></td>
+        <td><strong>${s.nome}</strong> ${s.sellPrice ? `<span class="badge b-pizza">${fmtBRL(s.sellPrice)}</span>` : ''}</td>
         <td class="mono ${isLow?'neg':'pos'}"><strong>${s.qtd} ${s.un}</strong></td>
         <td class="mono">${s.min} ${s.un}</td>
         <td>${badge}</td>
@@ -1236,9 +1504,10 @@
       </tr>`;
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhum insumo cadastrado.</td></tr>';
 
-    // Cards de fichas técnicas
+    const filterSize = document.getElementById('filterRecipeSize').value;
+    const filteredRecs = state.recipes.filter(r => filterSize === 'ALL' || r.size === filterSize);
     const recBox = document.getElementById('recipesListContainer');
-    recBox.innerHTML = state.recipes.length ? state.recipes.map(r => {
+    recBox.innerHTML = filteredRecs.length ? filteredRecs.map(r => {
       const ingHtml = r.items.map(it => {
         const s = state.stock.find(x => x.id === it.stockId);
         return s ? `<span class="badge b-purple" style="margin:2px;">${s.nome}: ${it.qtd}${s.un}</span>` : '';
@@ -1255,23 +1524,61 @@
           <div>${ingHtml}</div>
         </div>
       `;
-    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma ficha técnica criada ainda.</p>';
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma ficha técnica encontrada.</p>';
   }
 
   /* ===== PIZZARIA DELIVERY ===== */
   function toggleRecipeSelect() {
     const isVenda = document.getElementById('pzTipo').value === 'VENDA';
     document.getElementById('pzRecipeWrap').style.display = isVenda ? 'flex' : 'none';
+    document.getElementById('pzRecipe2Wrap').style.display = isVenda ? 'flex' : 'none';
     document.getElementById('pzQtdWrap').style.display = isVenda ? 'flex' : 'none';
+    document.getElementById('pzDrinkWrap').style.display = isVenda ? 'flex' : 'none';
+    document.getElementById('pzDrinkQtdWrap').style.display = isVenda ? 'flex' : 'none';
   }
 
   function onSelectRecipeForSale() {
-    const recId = document.getElementById('pzRecipeId').value;
-    const rec = state.recipes.find(r => r.id === recId);
-    const qtd = parseInt(document.getElementById('pzQtdPizza').value) || 1;
-    if (rec) {
-      if (rec.preco > 0) document.getElementById('pzValor').value = (rec.preco * qtd).toFixed(2);
-      document.getElementById('pzDesc').value = `${qtd}x ${rec.nome}`;
+    const rec1Id = document.getElementById('pzRecipeId').value;
+    const rec2Id = document.getElementById('pzRecipeId2').value;
+    const drinkId = document.getElementById('pzDrinkId').value;
+
+    const rec1 = state.recipes.find(r => r.id === rec1Id);
+    const rec2 = state.recipes.find(r => r.id === rec2Id);
+    const drink = state.stock.find(s => s.id === drinkId);
+
+    const qtdPizza = parseInt(document.getElementById('pzQtdPizza').value) || 1;
+    const qtdDrink = parseInt(document.getElementById('pzQtdDrink').value) || 1;
+
+    const wrap2 = document.getElementById('pzRecipe2Wrap');
+    if (rec1 && rec1.size === 'B') {
+      document.getElementById('pzRecipeId2').value = '';
+      wrap2.style.opacity = '0.5';
+    } else {
+      wrap2.style.opacity = '1';
+    }
+
+    let totalVal = 0;
+    let parts = [];
+
+    if (rec1 && rec2 && rec1.size === 'G') {
+      const precoUnit = Math.max(rec1.preco, rec2.preco);
+      totalVal += precoUnit * qtdPizza;
+      const nome1 = rec1.nome.replace('Grande 35cm • ', '');
+      const nome2 = rec2.nome.replace('Grande 35cm • ', '');
+      parts.push(`${qtdPizza}x Grande 35cm Meia ${nome1} / Meia ${nome2}`);
+    } else if (rec1) {
+      totalVal += (rec1.preco || 0) * qtdPizza;
+      parts.push(`${qtdPizza}x ${rec1.nome}`);
+    }
+
+    if (drink) {
+      totalVal += (drink.sellPrice || 0) * qtdDrink;
+      parts.push(`${qtdDrink}x ${drink.nome}`);
+    }
+
+    if (parts.length > 0) {
+      document.getElementById('pzValor').value = totalVal.toFixed(2);
+      document.getElementById('pzDesc').value = parts.join(' + ');
     }
   }
 
@@ -1290,23 +1597,51 @@
     const valor = parseFloat(document.getElementById('pzValor').value);
     const data = document.getElementById('pzData').value || new Date().toISOString().slice(0, 10);
     const desc = document.getElementById('pzDesc').value.trim() || cat;
-    const recipeId = tipo === 'VENDA' ? document.getElementById('pzRecipeId').value : '';
+
+    const rec1Id = tipo === 'VENDA' ? document.getElementById('pzRecipeId').value : '';
+    const rec2Id = tipo === 'VENDA' ? document.getElementById('pzRecipeId2').value : '';
+    const drinkId = tipo === 'VENDA' ? document.getElementById('pzDrinkId').value : '';
     const qtdPizza = parseInt(document.getElementById('pzQtdPizza').value) || 1;
+    const qtdDrink = parseInt(document.getElementById('pzQtdDrink').value) || 1;
 
     if (!valor || valor <= 0) return alert('Informe um valor válido.');
 
     let deducted = [];
-    if (tipo === 'VENDA' && recipeId) {
-      const rec = state.recipes.find(r => r.id === recipeId);
-      if (rec) {
-        rec.items.forEach(it => {
-          const stk = state.stock.find(s => s.id === it.stockId);
-          if (stk) {
-            const totalUsed = it.qtd * qtdPizza;
-            stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
-            deducted.push({ stockId: stk.id, qtd: totalUsed });
-          }
-        });
+    if (tipo === 'VENDA') {
+      if (rec1Id) {
+        const rec1 = state.recipes.find(r => r.id === rec1Id);
+        const rec2 = rec2Id ? state.recipes.find(r => r.id === rec2Id) : null;
+
+        if (rec1 && rec2 && rec1.size === 'G') {
+          const combined = {};
+          rec1.items.forEach(it => { combined[it.stockId] = (combined[it.stockId] || 0) + (it.qtd * 0.5); });
+          rec2.items.forEach(it => { combined[it.stockId] = (combined[it.stockId] || 0) + (it.qtd * 0.5); });
+          Object.entries(combined).forEach(([stockId, perPizza]) => {
+            const stk = state.stock.find(s => s.id === stockId);
+            if (stk) {
+              const totalUsed = +(perPizza * qtdPizza).toFixed(2);
+              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
+              deducted.push({ stockId: stk.id, qtd: totalUsed });
+            }
+          });
+        } else if (rec1) {
+          rec1.items.forEach(it => {
+            const stk = state.stock.find(s => s.id === it.stockId);
+            if (stk) {
+              const totalUsed = +(it.qtd * qtdPizza).toFixed(2);
+              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
+              deducted.push({ stockId: stk.id, qtd: totalUsed });
+            }
+          });
+        }
+      }
+
+      if (drinkId) {
+        const drinkStk = state.stock.find(s => s.id === drinkId);
+        if (drinkStk) {
+          drinkStk.qtd = Math.max(0, +(drinkStk.qtd - qtdDrink).toFixed(2));
+          deducted.push({ stockId: drinkStk.id, qtd: qtdDrink });
+        }
       }
     }
 
@@ -1314,7 +1649,10 @@
     document.getElementById('pzValor').value = '';
     document.getElementById('pzDesc').value = '';
     document.getElementById('pzRecipeId').value = '';
+    document.getElementById('pzRecipeId2').value = '';
+    document.getElementById('pzDrinkId').value = '';
     document.getElementById('pzQtdPizza').value = 1;
+    document.getElementById('pzQtdDrink').value = 1;
     saveState();
     renderStock();
     renderPizza();
@@ -1323,7 +1661,7 @@
   function delPizzaOp(id) {
     const op = state.pizzaOps.find(x => x.id === id);
     if (op && op.deducted && op.deducted.length) {
-      if (confirm('Esta venda descontou ingredientes do estoque. Deseja DEVOLVER esses ingredientes ao estoque ao excluir?')) {
+      if (confirm('Esta venda descontou itens do estoque. Deseja DEVOLVER esses itens ao estoque ao excluir?')) {
         op.deducted.forEach(d => {
           const stk = state.stock.find(s => s.id === d.stockId);
           if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(2);
@@ -1358,14 +1696,30 @@
   }
 
   function renderPizza() {
-    // Atualiza select de receitas na venda
-    const recSel = document.getElementById('pzRecipeId');
-    const curVal = recSel.value;
-    recSel.innerHTML = '<option value="">-- Não baixar estoque --</option>' +
-      state.recipes.map(r => `<option value="${r.id}">${r.nome} (${fmtBRL(r.preco)})</option>`).join('');
-    recSel.value = curVal;
+    const recSel1 = document.getElementById('pzRecipeId');
+    const recSel2 = document.getElementById('pzRecipeId2');
+    const drinkSel = document.getElementById('pzDrinkId');
+    const cur1 = recSel1.value;
+    const cur2 = recSel2.value;
+    const curDrink = drinkSel.value;
 
-    // Alerta de estoque baixo na aba pizzaria
+    const grandes = state.recipes.filter(r => r.size === 'G');
+    const brotos = state.recipes.filter(r => r.size === 'B');
+    const drinks = state.stock.filter(s => s.sellPrice && s.sellPrice > 0);
+
+    recSel1.innerHTML = '<option value="">-- Sem pizza (ou não baixar) --</option>' +
+      `<optgroup label="Pizzas Grandes 35cm (8 fatias)">${grandes.map(r => `<option value="${r.id}">${r.nome} (${fmtBRL(r.preco)})</option>`).join('')}</optgroup>` +
+      `<optgroup label="Pizzas Brotinho 25cm">${brotos.map(r => `<option value="${r.id}">${r.nome} (${fmtBRL(r.preco)})</option>`).join('')}</optgroup>`;
+    recSel1.value = cur1;
+
+    recSel2.innerHTML = '<option value="">-- Pizza Inteira (1 Sabor) --</option>' +
+      grandes.map(r => `<option value="${r.id}">Meia ${r.nome.replace('Grande 35cm • ', '')} (${fmtBRL(r.preco)})</option>`).join('');
+    recSel2.value = cur2;
+
+    drinkSel.innerHTML = '<option value="">-- Sem bebida --</option>' +
+      drinks.map(d => `<option value="${d.id}">${d.nome} (${fmtBRL(d.sellPrice)}) • Est: ${d.qtd}</option>`).join('');
+    drinkSel.value = curDrink;
+
     const lowItems = getLowStockItems();
     const pzBanner = document.getElementById('pizzaStockBanner');
     if (lowItems.length > 0) {
@@ -1378,7 +1732,7 @@
       pzBanner.className = 'alert-box';
     }
 
-    let vendas = 0, gastos = 0, qtdVendas = 0, qtdGastos = 0;
+    let vendas = 0, gastos = 0, qtdVendas = 0, totalDiarias = 0;
     const catMap = {};
 
     state.pizzaOps.forEach(o => {
@@ -1387,7 +1741,9 @@
         qtdVendas++;
       } else {
         gastos += o.valor;
-        qtdGastos++;
+        if (o.cat === 'Diária Entregador' || o.cat === 'Diária Cozinha') {
+          totalDiarias += o.valor;
+        }
         catMap[o.cat] = (catMap[o.cat] || 0) + o.valor;
       }
     });
@@ -1399,7 +1755,7 @@
     document.getElementById('kpiPizzaIn').textContent = fmtBRL(vendas);
     document.getElementById('kpiPizzaQtdVendas').textContent = `${qtdVendas} vendas registradas`;
     document.getElementById('kpiPizzaOut').textContent = fmtBRL(gastos);
-    document.getElementById('kpiPizzaQtdGastos').textContent = `${qtdGastos} despesas registradas`;
+    document.getElementById('kpiPizzaDiarias').textContent = `Diárias: ${fmtBRL(totalDiarias)}`;
 
     const netEl = document.getElementById('kpiPizzaNet');
     netEl.textContent = fmtBRL(lucro);
@@ -1421,7 +1777,7 @@
             <div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div>
           </div>
         </div>`;
-    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhum gasto registrado ainda. Use os atalhos ao lado para lançar vendas ou compras.</p>';
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Use os atalhos acima para lançar diárias de entregador (1 ou mais) e cozinha, além de insumos, limpeza, água, luz, gás, aluguel e vendas.</p>';
 
     const filter = document.getElementById('filterPizza').value;
     const list = state.pizzaOps.filter(o => filter === 'ALL' || o.tipo === filter);
@@ -1429,7 +1785,7 @@
     tbody.innerHTML = list.length ? list.map(o => `
       <tr>
         <td>${fmtISODate(o.data)}</td>
-        <td><span class="badge ${o.tipo==='VENDA'?'b-green':'b-red'}">${o.tipo==='VENDA'?'Venda':'Gasto'}</span></td>
+        <td><span class="badge ${o.tipo==='VENDA'?'b-green':'b-red'}">${o.tipo==='VENDA'?'Venda':'Despesa'}</span></td>
         <td><span class="badge b-pizza">${o.cat}</span></td>
         <td><strong>${o.desc}</strong> ${o.deducted && o.deducted.length ? '<span class="badge b-purple">Estoque -</span>' : ''}</td>
         <td class="mono ${o.tipo==='VENDA'?'pos':'neg'}">${o.tipo==='VENDA'?'+':'-'} ${fmtBRL(o.valor)}</td>
