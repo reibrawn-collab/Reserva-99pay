@@ -291,7 +291,7 @@
       <div class="brand-icon">👑</div>
       <div>
         <h1>King Ventura & Gestão Pro</h1>
-        <span>Pizzaria • Estoque • Banca • 99Pay • B3</span>
+        <span>Pizzaria • Fornada Artesanal • Estoque • Banca • 99Pay • B3</span>
       </div>
     </div>
     <div class="header-actions">
@@ -324,7 +324,7 @@
       <div class="card">
         <div class="kpi-label">Faturamento (Vendas)</div>
         <div class="kpi-value mono pos" id="kpiPizzaIn">R$ 0,00</div>
-        <div class="kpi-sub" id="kpiPizzaPayMix">Pix: R$ 0 • Entrega/App: R$ 0</div>
+        <div class="kpi-sub" id="kpiPizzaPayMix">Pix: R$ 0 • Outros: R$ 0</div>
       </div>
       <div class="card">
         <div class="kpi-label">Gastos & Despesas</div>
@@ -357,7 +357,8 @@
           <button class="chip" onclick="quickPizza('PERDA','Permuta / Cortesia','Retirada Permuta / Bonificação','')">🤝 Permuta/Cortesia</button>
           <button class="chip" onclick="quickPizza('GASTO','Diária Entregador','Diária Entregador','')">- Diária Entregador</button>
           <button class="chip" onclick="quickPizza('GASTO','Diária Cozinha','Diária Cozinha','')">- Diária Cozinha</button>
-          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Muçarela / Calabresa / Catupiry','')">- Insumos</button>
+          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Fornada (Trigo/Óleo/Fermento/Açúcar/Sal)','')">- Fornada Massa</button>
+          <button class="chip" onclick="quickPizza('GASTO','Recheios & Catupiry','Compra Muçarela / Calabresa / Catupiry','')">- Recheios/Queijo</button>
           <button class="chip" onclick="quickPizza('GASTO','Bebidas','Compra Fardo Refrigerantes (Coca/Fanta/Guaraná)','')">- Bebidas</button>
           <button class="chip" onclick="quickPizza('GASTO','Embalagens & Plásticos','Caixas / Sacolas Plásticas / Filme PVC','')">- Embalagem/Plástico</button>
           <button class="chip" onclick="quickPizza('GASTO','Limpeza & Sacos de Lixo','Detergente / Desinfetante / Sacos de Lixo','')">- Limpeza/Lixo</button>
@@ -386,7 +387,7 @@
               <option value="Diária Entregador">Diária Entregador</option>
               <option value="Diária Cozinha">Diária Cozinha</option>
               <option value="Funcionário & Salário">Funcionário & Salário</option>
-              <option value="Insumos & Massa">Insumos & Massa</option>
+              <option value="Insumos & Massa">Insumos & Massa (Trigo/Óleo/Fermento/Açúcar/Sal)</option>
               <option value="Recheios & Catupiry">Recheios & Catupiry</option>
               <option value="Bebidas">Bebidas</option>
               <option value="Embalagens & Plásticos">Embalagens & Plásticos</option>
@@ -413,7 +414,7 @@
           </div>
 
           <div class="field" id="pzRecipeWrap" style="grid-column: span 2;">
-            <label>Pizza / Sabor 1 (Baixa Estoque)</label>
+            <label>Pizza / Sabor 1 (Baixa Ingredientes da Massa + Recheio)</label>
             <select id="pzRecipeId" onchange="onSelectRecipeForSale()">
               <option value="">-- Sem pizza (ou não baixar) --</option>
             </select>
@@ -441,7 +442,7 @@
           </div>
 
           <div class="field">
-            <label id="pzValorLabel">Valor Total (R$)</label>
+            <label id="pzValorLabel">Valor Total c/ Entrega (R$)</label>
             <input type="number" id="pzValor" step="0.50" placeholder="40.00">
           </div>
           <div class="field">
@@ -473,11 +474,11 @@
           </div>
           <div class="form-grid">
             <div class="field">
-              <label>Qtd Grandes 35cm</label>
+              <label>Qtd Grandes 35cm (400g)</label>
               <input type="number" id="simPzGrandes" min="0" value="2" oninput="renderComboSim()">
             </div>
             <div class="field">
-              <label>Qtd Brotinhos 25cm</label>
+              <label>Qtd Brotinhos 25cm (200g)</label>
               <input type="number" id="simPzBrotos" min="0" value="0" oninput="renderComboSim()">
             </div>
             <div class="field">
@@ -486,12 +487,12 @@
             </div>
             <div class="field">
               <label>Custo Extra/Frete (R$)</label>
-              <input type="number" id="simPzExtra" step="1" value="5" oninput="renderComboSim()">
+              <input type="number" id="simPzExtra" step="1" value="0" oninput="renderComboSim()">
             </div>
           </div>
           <div class="sim-box">
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-              <span>CMV Estimado dos Itens:</span>
+              <span>CMV Estimado (Massa + Recheio + Emb.):</span>
               <strong class="mono neg" id="simPzCmv">R$ 0,00</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
@@ -568,9 +569,9 @@
         <div class="kpi-sub">Itens acabando ou zerados</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Sabores + Bebidas</div>
-        <div class="kpi-value mono" id="kpiStkRecipes">0</div>
-        <div class="kpi-sub">Com cálculo de CMV exato</div>
+        <div class="kpi-label">Discos por Fornada</div>
+        <div class="kpi-value mono pizza-txt" id="kpiStkDoughCap">0 G / 0 B</div>
+        <div class="kpi-sub">1 fornada = 4x 400g G • 8x 200g B</div>
       </div>
       <div class="card">
         <div class="kpi-label">Capacidade Muçarela</div>
@@ -584,34 +585,35 @@
       <div class="card">
         <div class="section-title">
           <span>📦 Cadastrar Novo Insumo / Suprimento</span>
-          <button class="btn btn-sm" onclick="restoreDefaultCatalog()" title="Restaurar cardápio e suprimentos padrão">🔄 Restaurar Padrão</button>
+          <button class="btn btn-sm" onclick="restoreDefaultCatalog()" title="Restaurar cardápio e fornada artesanal">🔄 Restaurar Padrão</button>
         </div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
             <label>Nome do Produto / Embalagem / Suprimento</label>
-            <input type="text" id="stkNome" placeholder="Ex: Muçarela, Caixa 35cm, Detergente">
+            <input type="text" id="stkNome" placeholder="Ex: Farinha de Trigo, Óleo, Açúcar, Sal">
           </div>
           <div class="field">
             <label>Unidade</label>
             <select id="stkUn">
-              <option value="un">Unidades (un)</option>
               <option value="g">Gramas (g)</option>
               <option value="ml">Mililitros (ml)</option>
+              <option value="colher">Colheres (colher)</option>
+              <option value="un">Unidades (un)</option>
               <option value="rolo">Rolos (rolo)</option>
               <option value="pct">Pacotes (pct)</option>
             </select>
           </div>
           <div class="field">
             <label>Qtd Comprada</label>
-            <input type="number" id="stkQtd" step="1" placeholder="Ex: 5000">
+            <input type="number" id="stkQtd" step="0.1" placeholder="Ex: 1000">
           </div>
           <div class="field">
             <label>Valor Total Pago (R$)</label>
-            <input type="number" id="stkTotalPaid" step="0.01" placeholder="Ex: 165.00">
+            <input type="number" id="stkTotalPaid" step="0.01" placeholder="Ex: 5.50">
           </div>
           <div class="field">
             <label>Avisar Abaixo de (Mín.)</label>
-            <input type="number" id="stkMin" step="1" placeholder="Ex: 1000">
+            <input type="number" id="stkMin" step="0.1" placeholder="Ex: 1000">
           </div>
         </div>
         <button class="btn btn-purple" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addStockItem()">Adicionar ao Estoque</button>
@@ -619,17 +621,20 @@
 
       <!-- Montar Ficha Técnica (Receita) -->
       <div class="card">
-        <div class="section-title"><span>📋 Criar Nova Ficha Técnica (Sabor)</span></div>
+        <div class="section-title">
+          <span>📋 Criar Nova Ficha Técnica (Sabor)</span>
+          <button class="btn btn-sm" onclick="prefillBaseDough()" title="Preencher automaticamente os ingredientes da fornada (1/4 G ou 1/8 B) + embalagem">+ Base Fornada (Disco)</button>
+        </div>
         <div class="form-grid">
           <div class="field" style="grid-column: span 2;">
             <label>Nome da Pizza / Tamanho</label>
             <input type="text" id="recNome" placeholder="Ex: Moda da Casa Grande 35cm">
           </div>
           <div class="field">
-            <label>Tamanho</label>
+            <label>Tamanho (Fornada)</label>
             <select id="recSize">
-              <option value="G">Grande 35cm</option>
-              <option value="B">Brotinho 25cm</option>
+              <option value="G">Grande 35cm (Disco 400g • 1/4 fornada)</option>
+              <option value="B">Brotinho 25cm (Disco 200g • 1/8 fornada)</option>
             </select>
           </div>
           <div class="field">
@@ -639,10 +644,10 @@
         </div>
 
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-          <label style="font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:6px;">Adicionar ingredientes desta pizza:</label>
+          <label style="font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:6px;">Ingredientes da massa (por disco) + recheio:</label>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <select id="recIngSelect" style="flex:2; min-width:140px;"></select>
-            <input type="number" id="recIngQtd" placeholder="Qtd (ex: 250)" style="flex:1; min-width:95px;">
+            <input type="number" id="recIngQtd" step="0.001" placeholder="Qtd (ex: 250)" style="flex:1; min-width:95px;">
             <button class="btn btn-purple" type="button" onclick="addIngToDraft()">+ Item</button>
           </div>
           <div id="recDraftList" style="margin-top:8px;"></div>
@@ -655,8 +660,8 @@
     <!-- Tabela de Estoque Atual com Custo Unitário e Valor Total -->
     <div class="card" style="margin-bottom:16px;">
       <div class="section-title">
-        <span>🏭 Estoque, Custos Pagos & Suprimentos</span>
-        <span style="font-size:11px; color:var(--muted);">Clique em "+ Repor" ao comprar ou "✏️" para editar saldo e preço pago</span>
+        <span>🏭 Estoque, Ingredientes da Fornada & Suprimentos</span>
+        <span style="font-size:11px; color:var(--muted);">Fornada base: 1kg trigo • 300ml óleo • 10g fermento • 3 col. açúcar • 1 col. sal • 500ml água</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -675,17 +680,17 @@
       </div>
     </div>
 
-    <!-- Lista de Fichas Técnicas Cadastradas com CMV e Margem -->
+    <!-- Lista de Fichas Técnicas Cadastradas com Disco, Massa, Recheio e Margem -->
     <div class="card">
       <div class="section-title">
-        <span>🍕 Fichas Técnicas & Custo de Produção (CMV)</span>
+        <span>🍕 Fichas Técnicas — Disco + Ingredientes da Massa + Recheio</span>
         <select id="filterRecipeSize" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderStock()">
           <option value="ALL">Todos os Tamanhos (24)</option>
-          <option value="G">Grandes 35cm (11)</option>
-          <option value="B">Brotinhos 25cm (13)</option>
+          <option value="G">Grandes 35cm • Disco 400g (11)</option>
+          <option value="B">Brotinhos 25cm • Disco 200g (13)</option>
         </select>
       </div>
-      <div id="recipesListContainer" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;"></div>
+      <div id="recipesListContainer" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:12px;"></div>
     </div>
   </div>
 
@@ -1011,12 +1016,36 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'king_ventura_gestao_pro_v12';
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v14';
   const CDI_ANUAL = 0.1365;
 
+  // Fornada base: 1kg trigo (1000g), 300ml óleo, 10g fermento, 3 colheres açúcar, 1 colher sal (+ 500ml água fora do estoque)
+  // Grande 35cm = 4 discos de ~400g por fornada (1/4 de cada ingrediente)
+  const DOUGH_G = [
+    { stockId: 'stk_trigo', qtd: 250, isDough: true },
+    { stockId: 'stk_oleo', qtd: 75, isDough: true },
+    { stockId: 'stk_fermento', qtd: 2.5, isDough: true },
+    { stockId: 'stk_acucar', qtd: 0.75, isDough: true },
+    { stockId: 'stk_sal', qtd: 0.25, isDough: true },
+    { stockId: 'stk_emb_g', qtd: 1, isDough: false }
+  ];
+
+  // Brotinho 25cm = 8 discos de ~200g por fornada (1/8 de cada ingrediente)
+  const DOUGH_B = [
+    { stockId: 'stk_trigo', qtd: 125, isDough: true },
+    { stockId: 'stk_oleo', qtd: 37.5, isDough: true },
+    { stockId: 'stk_fermento', qtd: 1.25, isDough: true },
+    { stockId: 'stk_acucar', qtd: 0.375, isDough: true },
+    { stockId: 'stk_sal', qtd: 0.125, isDough: true },
+    { stockId: 'stk_emb_b', qtd: 1, isDough: false }
+  ];
+
   const DEFAULT_STOCK = [
-    { id: 'stk_massa_g', nome: 'Massa Grande 35cm', un: 'un', qtd: 20, min: 5, unitCost: 3.50 },
-    { id: 'stk_massa_b', nome: 'Massa Brotinho 25cm', un: 'un', qtd: 25, min: 6, unitCost: 2.00 },
+    { id: 'stk_trigo', nome: 'Farinha de Trigo (Fornada)', un: 'g', qtd: 5000, min: 1000, unitCost: 0.0048 },
+    { id: 'stk_oleo', nome: 'Óleo de Soja (Fornada)', un: 'ml', qtd: 1800, min: 300, unitCost: 0.0085 },
+    { id: 'stk_fermento', nome: 'Fermento Biológico Seco (Fornada)', un: 'g', qtd: 100, min: 20, unitCost: 0.065 },
+    { id: 'stk_acucar', nome: 'Açúcar (Fornada)', un: 'colher', qtd: 30, min: 6, unitCost: 0.15 },
+    { id: 'stk_sal', nome: 'Sal (Fornada)', un: 'colher', qtd: 20, min: 4, unitCost: 0.10 },
     { id: 'stk_emb_g', nome: 'Embalagem Grande 35cm', un: 'un', qtd: 25, min: 6, unitCost: 2.40 },
     { id: 'stk_emb_b', nome: 'Embalagem Brotinho 25cm', un: 'un', qtd: 30, min: 8, unitCost: 1.60 },
     { id: 'stk_sacola_plast', nome: 'Sacolas Plásticas Delivery', un: 'un', qtd: 100, min: 25, unitCost: 0.15 },
@@ -1048,70 +1077,70 @@
 
   const DEFAULT_RECIPES = [
     {
-      id: 'g_mucarela', size: 'G', nome: 'Grande 35cm • Muçarela', preco: 40.00,
+      id: 'g_mucarela', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Muçarela',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 300 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_calabresa', size: 'G', nome: 'Grande 35cm • Calabresa', preco: 40.00,
+      id: 'g_calabresa', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Calabresa',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 200 },
         { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_catupiry', size: 'G', nome: 'Grande 35cm • Catupiry', preco: 40.00,
+      id: 'g_catupiry', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Catupiry',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 330 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_presunto', size: 'G', nome: 'Grande 35cm • Presunto', preco: 40.00,
+      id: 'g_presunto', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 40.00, nome: 'Grande 35cm • Presunto',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 200 },
         { stockId: 'stk_cebola', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_presunto_cat', size: 'G', nome: 'Grande 35cm • Presunto com Catupiry', preco: 45.00,
+      id: 'g_presunto_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Presunto com Catupiry',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_presunto', qtd: 180 },
         { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_calabresa_cat', size: 'G', nome: 'Grande 35cm • Calabresa com Catupiry', preco: 45.00,
+      id: 'g_calabresa_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Calabresa com Catupiry',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_calabresa', qtd: 180 },
         { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_frango_cat', size: 'G', nome: 'Grande 35cm • Frango com Catupiry', preco: 45.00,
+      id: 'g_frango_cat', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Frango com Catupiry',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 200 },
         { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_brasileira', size: 'G', nome: 'Grande 35cm • Brasileira', preco: 45.00,
+      id: 'g_brasileira', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Brasileira',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_milho', qtd: 80 },
         { stockId: 'stk_ervilha', qtd: 80 }, { stockId: 'stk_cebola', qtd: 80 },
@@ -1119,27 +1148,27 @@
       ]
     },
     {
-      id: 'g_cremosa', size: 'G', nome: 'Grande 35cm • Cremosa', preco: 45.00,
+      id: 'g_cremosa', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Cremosa',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 270 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_creme_leite', qtd: 100 },
         { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_lombo_creme', size: 'G', nome: 'Grande 35cm • Lombo ao Creme', preco: 45.00,
+      id: 'g_lombo_creme', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Lombo ao Creme',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_lombinho', qtd: 180 },
         { stockId: 'stk_creme_leite', qtd: 100 }, { stockId: 'stk_azeitona', qtd: 6 }, { stockId: 'stk_oregano', qtd: 3 }
       ]
     },
     {
-      id: 'g_frango_milho', size: 'G', nome: 'Grande 35cm • Frango com Milho e Tomate', preco: 45.00,
+      id: 'g_frango_milho', size: 'G', discLabel: 'Disco 400g (1/4 fornada)', preco: 45.00, nome: 'Grande 35cm • Frango com Milho e Tomate',
       items: [
-        { stockId: 'stk_massa_g', qtd: 1 }, { stockId: 'stk_emb_g', qtd: 1 },
+        ...DOUGH_G,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 100 },
         { stockId: 'stk_mussarela', qtd: 250 }, { stockId: 'stk_frango', qtd: 180 },
         { stockId: 'stk_milho', qtd: 80 }, { stockId: 'stk_tomate', qtd: 80 },
@@ -1147,70 +1176,70 @@
       ]
     },
     {
-      id: 'b_mucarela', size: 'B', nome: 'Brotinho 25cm • Muçarela', preco: 15.00,
+      id: 'b_mucarela', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 15.00, nome: 'Brotinho 25cm • Muçarela',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 150 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_calabresa', size: 'B', nome: 'Brotinho 25cm • Calabresa', preco: 20.00,
+      id: 'b_calabresa', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Calabresa',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 100 },
         { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_catupiry', size: 'B', nome: 'Brotinho 25cm • Catupiry', preco: 20.00,
+      id: 'b_catupiry', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Catupiry',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 180 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_calabresa_cat', size: 'B', nome: 'Brotinho 25cm • Calabresa com Catupiry', preco: 20.00,
+      id: 'b_calabresa_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Calabresa com Catupiry',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 90 },
         { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_frango_cat', size: 'B', nome: 'Brotinho 25cm • Frango com Catupiry', preco: 20.00,
+      id: 'b_frango_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Frango com Catupiry',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 100 },
         { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_presunto', size: 'B', nome: 'Brotinho 25cm • Presunto', preco: 20.00,
+      id: 'b_presunto', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Presunto',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 100 },
         { stockId: 'stk_cebola', qtd: 50 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_presunto_cat', size: 'B', nome: 'Brotinho 25cm • Presunto com Catupiry', preco: 20.00,
+      id: 'b_presunto_cat', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Presunto com Catupiry',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_presunto', qtd: 90 },
         { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_brasileira', size: 'B', nome: 'Brotinho 25cm • Brasileira', preco: 20.00,
+      id: 'b_brasileira', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Brasileira',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_milho', qtd: 45 },
         { stockId: 'stk_ervilha', qtd: 45 }, { stockId: 'stk_cebola', qtd: 40 },
@@ -1218,9 +1247,9 @@
       ]
     },
     {
-      id: 'b_frango_milho', size: 'B', nome: 'Brotinho 25cm • Frango com Milho e Tomate', preco: 20.00,
+      id: 'b_frango_milho', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 20.00, nome: 'Brotinho 25cm • Frango com Milho e Tomate',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_frango', qtd: 90 },
         { stockId: 'stk_milho', qtd: 45 }, { stockId: 'stk_tomate', qtd: 45 },
@@ -1228,9 +1257,9 @@
       ]
     },
     {
-      id: 'b_baiana', size: 'B', nome: 'Brotinho 25cm • Baiana', preco: 23.00,
+      id: 'b_baiana', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Baiana',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_calabresa', qtd: 80 },
         { stockId: 'stk_bacon', qtd: 50 }, { stockId: 'stk_molho_pimenta', qtd: 10 },
@@ -1238,27 +1267,27 @@
       ]
     },
     {
-      id: 'b_bacon', size: 'B', nome: 'Brotinho 25cm • Bacon', preco: 23.00,
+      id: 'b_bacon', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Bacon',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_bacon', qtd: 100 },
         { stockId: 'stk_cebola', qtd: 45 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_cremosa', size: 'B', nome: 'Brotinho 25cm • Cremosa', preco: 23.00,
+      id: 'b_cremosa', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Cremosa',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 150 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_creme_leite', qtd: 60 },
         { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
       ]
     },
     {
-      id: 'b_lombo_creme', size: 'B', nome: 'Brotinho 25cm • Lombo ao Creme', preco: 23.00,
+      id: 'b_lombo_creme', size: 'B', discLabel: 'Disco 200g (1/8 fornada)', preco: 23.00, nome: 'Brotinho 25cm • Lombo ao Creme',
       items: [
-        { stockId: 'stk_massa_b', qtd: 1 }, { stockId: 'stk_emb_b', qtd: 1 },
+        ...DOUGH_B,
         { stockId: 'stk_catupiry', qtd: 80 }, { stockId: 'stk_molho', qtd: 60 },
         { stockId: 'stk_mussarela', qtd: 130 }, { stockId: 'stk_lombinho', qtd: 90 },
         { stockId: 'stk_creme_leite', qtd: 60 }, { stockId: 'stk_azeitona', qtd: 4 }, { stockId: 'stk_oregano', qtd: 2 }
@@ -1300,7 +1329,7 @@
     }
     document.documentElement.setAttribute('data-theme', state.theme || 'dark');
     document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Escuro' : '☀️ Claro';
-    document.getElementById('pzData').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pzData').value = todayISO();
     document.getElementById('cfgBancaIni').value = state.bancaIni;
     document.getElementById('cfgStakePct').value = state.stakePct;
     document.getElementById('cfgMetaDia').value = state.metaDia;
@@ -1414,6 +1443,16 @@
     }, 0);
   }
 
+  function calcDoughCost(recipe) {
+    if (!recipe || !recipe.items) return 0;
+    return recipe.items.reduce((sum, it) => {
+      const isDoughIng = it.isDough || ['stk_trigo', 'stk_oleo', 'stk_fermento', 'stk_acucar', 'stk_sal'].includes(it.stockId);
+      if (!isDoughIng) return sum;
+      const stk = state.stock.find(s => s.id === it.stockId);
+      return sum + (stk ? (stk.unitCost || 0) * it.qtd : 0);
+    }, 0);
+  }
+
   function todayStr() {
     return new Date().toLocaleDateString('pt-BR');
   }
@@ -1473,14 +1512,14 @@
 
   /* ===== ESTOQUE & FICHAS TÉCNICAS ===== */
   function restoreDefaultCatalog() {
-    if (!confirm('Deseja restaurar os 29 itens de estoque (com preços médios de referência) e os 24 sabores oficiais?')) return;
+    if (!confirm('Deseja restaurar os 32 itens de estoque (com a fornada de 1kg trigo, 300ml óleo, 10g fermento, 3 col. açúcar e 1 col. sal) e os 24 sabores oficiais?')) return;
     state.stock = JSON.parse(JSON.stringify(DEFAULT_STOCK));
     state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
     saveState();
     renderStock();
     renderPizza();
     renderComboSim();
-    alert('Cardápio, bebidas, embalagens e preços restaurados!');
+    alert('Cardápio, fornada artesanal, bebidas e embalagens restaurados!');
   }
 
   function addStockItem() {
@@ -1516,7 +1555,7 @@
     const paidVal = parseFloat(paidStr) || 0;
 
     const oldTotalValue = item.qtd * (item.unitCost || 0);
-    const newQtd = +(item.qtd + addVal).toFixed(2);
+    const newQtd = +(item.qtd + addVal).toFixed(3);
 
     if (paidVal > 0 && newQtd > 0) {
       item.unitCost = (oldTotalValue + paidVal) / newQtd;
@@ -1566,7 +1605,7 @@
     const costStr = prompt(`Custo dessa perda calculado pelo estoque: R$ ${autoCost.toFixed(2)}.\nConfirme ou ajuste o valor em R$:`, autoCost.toFixed(2));
     const costVal = parseFloat(costStr) || 0;
 
-    item.qtd = Math.max(0, +(item.qtd - lossVal).toFixed(2));
+    item.qtd = Math.max(0, +(item.qtd - lossVal).toFixed(3));
     state.pizzaOps.unshift({
       id: Date.now(),
       tipo: 'PERDA',
@@ -1593,13 +1632,31 @@
     renderComboSim();
   }
 
+  function prefillBaseDough() {
+    const size = document.getElementById('recSize').value;
+    const base = size === 'G' ? DOUGH_G : DOUGH_B;
+    base.forEach(b => {
+      if (state.stock.some(s => s.id === b.stockId)) {
+        const existing = draftRecipeItems.find(i => i.stockId === b.stockId);
+        if (existing) {
+          existing.qtd = b.qtd;
+          existing.isDough = b.isDough;
+        } else {
+          draftRecipeItems.push({ stockId: b.stockId, qtd: b.qtd, isDough: b.isDough });
+        }
+      }
+    });
+    renderDraftRecipe();
+  }
+
   function addIngToDraft() {
     const stockId = document.getElementById('recIngSelect').value;
     const qtd = parseFloat(document.getElementById('recIngQtd').value);
     if (!stockId || !qtd || qtd <= 0) return alert('Selecione o ingrediente e informe a quantidade usada na pizza.');
+    const isDough = ['stk_trigo', 'stk_oleo', 'stk_fermento', 'stk_acucar', 'stk_sal'].includes(stockId);
     const existing = draftRecipeItems.find(i => i.stockId === stockId);
-    if (existing) existing.qtd += qtd;
-    else draftRecipeItems.push({ stockId, qtd });
+    if (existing) existing.qtd = +(existing.qtd + qtd).toFixed(3);
+    else draftRecipeItems.push({ stockId, qtd, isDough });
     document.getElementById('recIngQtd').value = '';
     renderDraftRecipe();
   }
@@ -1614,7 +1671,8 @@
     box.innerHTML = draftRecipeItems.map((it, idx) => {
       const stk = state.stock.find(s => s.id === it.stockId);
       const itemCost = stk ? (stk.unitCost || 0) * it.qtd : 0;
-      const label = stk ? `${stk.nome}: <strong>${it.qtd} ${stk.un}</strong> (${fmtBRL(itemCost)})` : 'Item removido';
+      const tag = it.isDough ? ' [Massa]' : '';
+      const label = stk ? `${stk.nome.replace(' (Fornada)', '')}${tag}: <strong>${it.qtd} ${stk.un}</strong> (${fmtBRL(itemCost)})` : 'Item removido';
       return `<div class="recipe-item-row">
         <span>${label}</span>
         <button class="btn btn-sm btn-danger" onclick="removeDraftIng(${idx})">✕</button>
@@ -1629,9 +1687,11 @@
     if (!nome) return alert('Digite o nome da pizza/tamanho.');
     if (!draftRecipeItems.length) return alert('Adicione pelo menos 1 ingrediente à ficha técnica.');
 
+    const discLabel = size === 'G' ? 'Disco 400g (1/4 fornada)' : 'Disco 200g (1/8 fornada)';
     state.recipes.push({
       id: 'rec_' + Date.now(),
       size,
+      discLabel,
       nome,
       preco,
       items: [...draftRecipeItems]
@@ -1679,7 +1739,10 @@
     document.getElementById('kpiStkValue').textContent = fmtBRL(totalStockValue);
     document.getElementById('kpiStkTotal').textContent = `${state.stock.length} itens cadastrados`;
     document.getElementById('kpiStkLow').textContent = lowItems.length;
-    document.getElementById('kpiStkRecipes').textContent = `${state.recipes.length} + 5`;
+
+    const trigo = state.stock.find(s => s.id === 'stk_trigo');
+    const trigoQtd = trigo ? trigo.qtd : 0;
+    document.getElementById('kpiStkDoughCap').textContent = `${Math.floor(trigoQtd / 250)} G / ${Math.floor(trigoQtd / 125)} B`;
 
     const muss = state.stock.find(s => s.id === 'stk_mussarela');
     const mussQtd = muss ? muss.qtd : 0;
@@ -1716,20 +1779,23 @@
     const recBox = document.getElementById('recipesListContainer');
     recBox.innerHTML = filteredRecs.length ? filteredRecs.map(r => {
       const cmv = calcRecipeCost(r);
+      const doughCost = calcDoughCost(r);
       const lucroBruto = r.preco - cmv;
       const margem = r.preco > 0 ? (lucroBruto / r.preco) * 100 : 0;
+      const discBadge = r.discLabel || (r.size === 'G' ? 'Disco 400g (1/4 fornada)' : 'Disco 200g (1/8 fornada)');
       const ingHtml = r.items.map(it => {
         const s = state.stock.find(x => x.id === it.stockId);
-        return s ? `<span class="badge b-purple" style="margin:2px;">${s.nome}: ${it.qtd}${s.un}</span>` : '';
+        return s ? `<span class="badge b-purple" style="margin:2px;">${s.nome.replace(' (Fornada)', '')}: ${it.qtd}${s.un}</span>` : '';
       }).join('');
       return `
         <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:6px;">
             <div>
               <strong style="font-size:13px;">${r.nome}</strong>
-              <div class="mono" style="font-size:11px; margin-top:2px;">
+              <div style="margin-top:3px;"><span class="badge b-pizza">🫓 ${discBadge} • Massa: ${fmtBRL(doughCost)}</span></div>
+              <div class="mono" style="font-size:11px; margin-top:4px;">
                 <span class="pos">Venda: ${fmtBRL(r.preco)}</span> • 
-                <span class="neg">CMV: ${fmtBRL(cmv)}</span> • 
+                <span class="neg">CMV Total: ${fmtBRL(cmv)}</span> • 
                 <span class="gold-txt">Lucro: ${fmtBRL(lucroBruto)} (${margem.toFixed(0)}%)</span>
               </div>
             </div>
@@ -1872,8 +1938,8 @@
           Object.entries(combined).forEach(([stockId, perPizza]) => {
             const stk = state.stock.find(s => s.id === stockId);
             if (stk) {
-              const totalUsed = +(perPizza * qtdPizza).toFixed(2);
-              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
+              const totalUsed = +(perPizza * qtdPizza).toFixed(3);
+              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(3));
               deducted.push({ stockId: stk.id, qtd: totalUsed });
             }
           });
@@ -1881,8 +1947,8 @@
           rec1.items.forEach(it => {
             const stk = state.stock.find(s => s.id === it.stockId);
             if (stk) {
-              const totalUsed = +(it.qtd * qtdPizza).toFixed(2);
-              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
+              const totalUsed = +(it.qtd * qtdPizza).toFixed(3);
+              stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(3));
               deducted.push({ stockId: stk.id, qtd: totalUsed });
             }
           });
@@ -1892,7 +1958,7 @@
       if (drinkId) {
         const drinkStk = state.stock.find(s => s.id === drinkId);
         if (drinkStk) {
-          drinkStk.qtd = Math.max(0, +(drinkStk.qtd - qtdDrink).toFixed(2));
+          drinkStk.qtd = Math.max(0, +(drinkStk.qtd - qtdDrink).toFixed(3));
           deducted.push({ stockId: drinkStk.id, qtd: qtdDrink });
         }
       }
@@ -1927,7 +1993,7 @@
       if (confirm('Este lançamento descontou itens do estoque. Deseja DEVOLVER esses itens ao estoque ao excluir?')) {
         op.deducted.forEach(d => {
           const stk = state.stock.find(s => s.id === d.stockId);
-          if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(2);
+          if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(3);
         });
       }
     }
@@ -1974,8 +2040,8 @@
 
     const grandes = state.recipes.filter(r => r.size === 'G');
     const brotos = state.recipes.filter(r => r.size === 'B');
-    const avgCostG = grandes.length ? grandes.reduce((s, r) => s + calcRecipeCost(r), 0) / grandes.length : 14;
-    const avgCostB = brotos.length ? brotos.reduce((s, r) => s + calcRecipeCost(r), 0) / brotos.length : 7;
+    const avgCostG = grandes.length ? grandes.reduce((s, r) => s + calcRecipeCost(r), 0) / grandes.length : 12;
+    const avgCostB = brotos.length ? brotos.reduce((s, r) => s + calcRecipeCost(r), 0) / brotos.length : 6.5;
     const avgSellG = grandes.length ? grandes.reduce((s, r) => s + r.preco, 0) / grandes.length : 42;
 
     const cmvTotal = (qG * avgCostG) + (qB * avgCostB) + extra;
@@ -2052,8 +2118,8 @@
     const drinks = state.stock.filter(s => s.sellPrice && s.sellPrice > 0);
 
     recSel1.innerHTML = '<option value="">-- Sem pizza (ou não baixar) --</option>' +
-      `<optgroup label="Pizzas Grandes 35cm (8 fatias)">${grandes.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>` +
-      `<optgroup label="Pizzas Brotinho 25cm">${brotos.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>`;
+      `<optgroup label="Pizzas Grandes 35cm • Disco 400g (1/4 fornada)">${grandes.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>` +
+      `<optgroup label="Pizzas Brotinho 25cm • Disco 200g (1/8 fornada)">${brotos.map(r => `<option value="${r.id}">${r.nome} (Venda ${fmtBRL(r.preco)} • CMV ${fmtBRL(calcRecipeCost(r))})</option>`).join('')}</optgroup>`;
     recSel1.value = cur1;
 
     recSel2.innerHTML = '<option value="">-- Pizza Inteira (1 Sabor) --</option>' +
@@ -2140,7 +2206,7 @@
             <div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div>
           </div>
         </div>`;
-    }).join('') : '<p style="font-size:12px; color:var(--muted);">Cadastre os preços pagos nos insumos e embalagens na aba <strong>📦 Estoque</strong> para calcular automaticamente o CMV e o custo exato das perdas.</p>';
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Cadastre os preços pagos no trigo, óleo, fermento, açúcar, sal, recheios e embalagens na aba <strong>📦 Estoque</strong> para calcular o CMV exato de cada pizza.</p>';
 
     const filterType = document.getElementById('filterPizza').value;
     const list = periodOps.filter(o => filterType === 'ALL' || o.tipo === filterType);
