@@ -1,455 +1,982 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>99Pay Investidor</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gestão Pro • Banca, 99Pay & Carteira B3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1a2234;
+      --border: #263147;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-soft: rgba(5, 150, 105, 0.1);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 18px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-gold { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
 
-<style>
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f2f4f7;
-}
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .tab-btn[data-tab="99pay"].active {
+      background: var(--gold);
+      color: #0b0f17;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+    .tab-btn[data-tab="invest"].active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-.container{
-max-width:700px;
-margin:auto;
-padding:15px;
-}
+    /* Grid & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .pos { color: var(--primary); }
+    .neg { color: var(--danger); }
+    .gold-txt { color: var(--gold); }
 
-.card{
-background:#fff;
-border-radius:15px;
-padding:15px;
-margin-bottom:15px;
-box-shadow:0 2px 8px rgba(0,0,0,.1);
-}
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
-h1{
-margin:0;
-text-align:center;
-color:#00a650;
-}
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    input, select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
 
-.valor{
-font-size:38px;
-font-weight:bold;
-text-align:center;
-color:#00a650;
-}
+    /* Progress & Alerts */
+    .progress-bar {
+      width: 100%; height: 10px; background: var(--surface-2);
+      border-radius: 99px; overflow: hidden; margin: 10px 0; border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--primary)); transition: width 0.3s; }
+    .alert-box {
+      padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      margin-bottom: 14px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .alert-box.show { display: flex; }
+    .alert-win { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+    .alert-stop { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
 
-.alerta{
-font-size:18px;
-font-weight:bold;
-text-align:center;
-}
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; color: var(--muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; }
+    td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .badge {
+      padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block;
+    }
+    .b-green { background: var(--primary-soft); color: var(--primary); }
+    .b-red { background: var(--danger-soft); color: var(--danger); }
+    .b-pend { background: var(--gold-soft); color: var(--gold); }
+    .b-fii { background: var(--accent-soft); color: var(--accent); }
 
-input,select{
-width:100%;
-padding:12px;
-border:1px solid #ccc;
-border-radius:8px;
-box-sizing:border-box;
-margin-top:5px;
-}
-
-button{
-width:100%;
-padding:12px;
-border:none;
-border-radius:10px;
-margin-top:8px;
-font-size:16px;
-color:white;
-cursor:pointer;
-}
-
-.verde{background:#00a650;}
-.azul{background:#1976d2;}
-.laranja{background:#f57c00;}
-.vermelho{background:#d32f2f;}
-
-.progress{
-height:25px;
-background:#ddd;
-border-radius:20px;
-overflow:hidden;
-margin-top:10px;
-}
-
-.barra{
-height:100%;
-width:0%;
-background:#00a650;
-}
-
-.badge{
-display:inline-block;
-padding:6px 10px;
-border-radius:15px;
-background:#00a650;
-color:white;
-font-size:12px;
-margin:3px;
-}
-
-table{
-width:100%;
-border-collapse:collapse;
-}
-
-td{
-padding:6px;
-border-bottom:1px solid #eee;
-}
-</style>
+    /* Chips */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .stat-pill {
+      background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; flex: 1; min-width: 110px;
+    }
+    .stat-pill span { display: block; font-size: 10px; color: var(--muted); }
+    .stat-pill strong { font-size: 14px; }
+  </style>
 </head>
 <body>
 
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">G$</div>
+      <div>
+        <h1>Gestão Financeira Pro</h1>
+        <span>Banca Esportiva • 99Pay • Carteira B3</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️ Claro</button>
+      <button class="btn" onclick="exportBackup()">💾 Backup</button>
+      <label class="btn" style="cursor:pointer;">
+        📂 Restaurar <input type="file" accept=".json" onchange="importBackup(event)" hidden>
+      </label>
+    </div>
+  </div>
+</header>
+
 <div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="banca" onclick="switchTab('banca')">⚽ Banca</button>
+    <button class="tab-btn" data-tab="99pay" onclick="switchTab('99pay')">🟡 99Pay</button>
+    <button class="tab-btn" data-tab="invest" onclick="switchTab('invest')">📈 FIIs & Ações</button>
+  </div>
 
-<div class="card">
-<h1>💰 Reserva 99Pay</h1>
-</div>
+  <!-- ================= ABA 1: GESTÃO DE BANCA ================= -->
+  <div id="tab-banca" class="tab-content active">
+    <div id="dailyAlert" class="alert-box"></div>
 
-<div class="card">
-<div id="alerta" class="alerta"></div>
-</div>
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Banca Atual</div>
+        <div class="kpi-value mono" id="kpiBanca">R$ 100,00</div>
+        <div class="kpi-sub">Inicial: <span id="kpiBancaIni">R$ 100,00</span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Lucro / Prejuízo</div>
+        <div class="kpi-value mono" id="kpiLucro">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiRoi">ROI: 0.0%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Unidade (1u)</div>
+        <div class="kpi-value mono pos" id="kpiUnidade">R$ 3,00</div>
+        <div class="kpi-sub" id="kpiGestaoPct">3.0% da banca</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Taxa de Acerto</div>
+        <div class="kpi-value mono" id="kpiWinRate">0%</div>
+        <div class="kpi-sub" id="kpiRecord">0W - 0L</div>
+      </div>
+    </div>
 
-<div class="card">
-<p>Total Acumulado</p>
-<div id="total" class="valor">R$ 0,00</div>
-</div>
+    <div class="grid-2">
+      <!-- Config & Stake -->
+      <div class="card">
+        <div class="section-title">
+          <span>⚙️ Parâmetros & Trava Diária</span>
+          <button class="btn btn-sm" onclick="resetBancaOnly()">Resetar Banca</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Banca Inicial (R$)</label>
+            <input type="number" id="cfgBancaIni" step="10" value="100" onchange="saveBancaCfg()">
+          </div>
+          <div class="field">
+            <label>Unidade Base (%)</label>
+            <input type="number" id="cfgStakePct" step="0.5" min="0.5" max="20" value="3" onchange="saveBancaCfg()">
+          </div>
+          <div class="field">
+            <label>Meta Lucro Dia (%)</label>
+            <input type="number" id="cfgMetaDia" step="1" value="10" onchange="saveBancaCfg()">
+          </div>
+          <div class="field">
+            <label>Stop Loss Dia (%)</label>
+            <input type="number" id="cfgStopDia" step="1" value="6" onchange="saveBancaCfg()">
+          </div>
+        </div>
+        <div class="pill-row">
+          <div class="stat-pill"><span>Meia Unid (0.5u)</span><strong class="mono" id="pillHalf">R$ 1,50</strong></div>
+          <div class="stat-pill"><span>Padrão (1u)</span><strong class="mono pos" id="pillOne">R$ 3,00</strong></div>
+          <div class="stat-pill"><span>Confiança (2u)</span><strong class="mono gold-txt" id="pillTwo">R$ 6,00</strong></div>
+        </div>
+      </div>
 
-<div class="card">
-<p>Meta Financeira</p>
+      <!-- Nova Entrada -->
+      <div class="card">
+        <div class="section-title"><span>➕ Registrar Entrada</span></div>
+        <div class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label>Partida / Evento</label>
+            <input type="text" id="betJogo" placeholder="Ex: Grêmio x Internacional">
+          </div>
+          <div class="field">
+            <label>Mercado</label>
+            <input type="text" id="betMercado" placeholder="Ex: Over 0.5 / 1.5 Gols">
+          </div>
+          <div class="field">
+            <label>Odd</label>
+            <input type="number" id="betOdd" step="0.01" placeholder="1.55">
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="number" id="betValor" step="0.5" placeholder="3.00">
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="betStatus">
+              <option value="PENDING">⏳ Pendente</option>
+              <option value="GREEN">✅ Green (Ganhou)</option>
+              <option value="RED">❌ Red (Perdeu)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addBet()">Adicionar Aposta</button>
+      </div>
+    </div>
 
-<select id="meta">
-<option value="1000">R$ 1.000</option>
-<option value="2500">R$ 2.500</option>
-<option value="5000" selected>R$ 5.000</option>
-<option value="10000">R$ 10.000</option>
-<option value="20000">R$ 20.000</option>
-</select>
+    <!-- Diário -->
+    <div class="card">
+      <div class="section-title">
+        <span>📋 Diário de Operações</span>
+        <select id="filterBet" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderBanca()">
+          <option value="ALL">Todos</option>
+          <option value="GREEN">Greens</option>
+          <option value="RED">Reds</option>
+          <option value="PENDING">Pendentes</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Jogo / Mercado</th>
+              <th>Odd</th>
+              <th>Stake</th>
+              <th>Retorno</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="betTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-<div class="progress">
-<div id="barra" class="barra"></div>
-</div>
+  <!-- ================= ABA 2: COFRINHO 99PAY ================= -->
+  <div id="tab-99pay" class="tab-content">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Saldo Total 99Pay</div>
+        <div class="kpi-value mono gold-txt" id="kpi99Total">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi99Faixa">Faixa ativa: 110% do CDI</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Rendimento / Dia Útil</div>
+        <div class="kpi-value mono pos" id="kpi99Dia">+ R$ 0,00</div>
+        <div class="kpi-sub">CDI base: 13,65% a.a.</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Projeção Mensal</div>
+        <div class="kpi-value mono pos" id="kpi99Mes">+ R$ 0,00</div>
+        <div class="kpi-sub">Juros compostos estimados</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meta da Reserva</div>
+        <div class="kpi-value mono" id="kpi99MetaPct">0%</div>
+        <div class="kpi-sub" id="kpi99MetaVal">Alvo: R$ 5.000,00</div>
+      </div>
+    </div>
 
-<p id="faltam"></p>
-</div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-title">
+        <span>🎯 Progresso da Reserva (Limite Máximo de 110% CDI = R$ 5.000)</span>
+        <span class="mono" style="font-size:12px;" id="metaLabel99">R$ 0,00 / R$ 5.000,00</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress99" style="width:0%"></div></div>
+      <div style="font-size:11px; color:var(--muted);">
+        💡 <strong>Regra 99Pay:</strong> Cofrinhos rendem <strong>110% do CDI</strong> (até 130% com acelerador) para valores até R$ 5.000,00, sem IOF e com resgate imediato. O saldo livre na conta rende <strong>105% do CDI</strong> até R$ 5.000,00.
+      </div>
+    </div>
 
-<div class="card">
+    <div class="grid-2">
+      <!-- Lançar na 99Pay -->
+      <div class="card">
+        <div class="section-title"><span>🟡 Movimentar 99Pay</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Operação</label>
+            <select id="op99Tipo">
+              <option value="DEPOSITO">➕ Guardar (Depósito / Lucro)</option>
+              <option value="RENDIMENTO">✨ Registrar Rendimento Recebido</option>
+              <option value="RESGATE">➖ Resgatar / Sacar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="number" id="op99Valor" step="1" placeholder="50.00">
+          </div>
+          <div class="field">
+            <label>Modalidade</label>
+            <select id="cfg99Modo" onchange="save99Cfg()">
+              <option value="1.10">Cofrinho 99Pay (110% CDI)</option>
+              <option value="1.30">Cofrinho + Acelerador (130% CDI)</option>
+              <option value="1.05">Saldo em Conta (105% CDI)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Meta Alvo (R$)</label>
+            <input type="number" id="cfg99Meta" step="100" value="5000" onchange="save99Cfg()">
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Observação</label>
+            <input type="text" id="op99Desc" placeholder="Ex: Aporte semanal / Lucro da banca">
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="add99Op()">Confirmar Movimentação</button>
+      </div>
 
-<button class="verde" onclick="depositar50()">
-✅ Depositei R$ 50
-</button>
+      <!-- Simulador 99Pay -->
+      <div class="card">
+        <div class="section-title"><span>🧮 Simulador de Crescimento 99Pay</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Aporte Mensal Extra (R$)</label>
+            <input type="number" id="sim99Aporte" value="200" step="50" oninput="render99Pay()">
+          </div>
+          <div class="field">
+            <label>Prazo (Meses)</label>
+            <input type="number" id="sim99Meses" value="12" min="1" max="60" oninput="render99Pay()">
+          </div>
+        </div>
+        <div class="pill-row" style="margin-top:14px;">
+          <div class="stat-pill"><span>Total Investido</span><strong class="mono" id="sim99Inv">R$ 0,00</strong></div>
+          <div class="stat-pill"><span>Juros Ganhos</span><strong class="mono pos" id="sim99Juros">+ R$ 0,00</strong></div>
+          <div class="stat-pill"><span>Saldo Final</span><strong class="mono gold-txt" id="sim99Final">R$ 0,00</strong></div>
+        </div>
+        <p style="font-size:11px; color:var(--muted); margin-top:12px;">
+          Cálculo baseado na taxa CDI atual de <strong>13,65% a.a.</strong> respeitando o teto de R$ 5.000 na faixa promocional e 80% do CDI no excedente.
+        </p>
+      </div>
+    </div>
 
-<input id="valor" type="number" step="0.01" placeholder="Outro valor">
+    <div class="card">
+      <div class="section-title"><span>📜 Histórico 99Pay</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="table99Body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-<button class="azul" onclick="adicionarValor()">
-➕ Adicionar Valor
-</button>
+  <!-- ================= ABA 3: FIIS & AÇÕES ================= -->
+  <div id="tab-invest" class="tab-content">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Patrimônio B3</div>
+        <div class="kpi-value mono" id="kpiPatrimonio">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiQtdAtivos">0 ativos na carteira</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Dividendos / Mês</div>
+        <div class="kpi-value mono pos" id="kpiDivMes">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiYieldMedio">DY médio: 0.0% a.a.</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Renda Anual Est.</div>
+        <div class="kpi-value mono pos" id="kpiDivAno">R$ 0,00</div>
+        <div class="kpi-sub">Proventos projetados</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Divisão FIIs / Ações</div>
+        <div class="kpi-value mono" id="kpiSplit">0% / 0%</div>
+        <div class="kpi-sub">Equilíbrio da carteira</div>
+      </div>
+    </div>
 
-</div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-title"><span>⚡ Preenchimento Rápido (Ativos Populares para Estudo)</span></div>
+      <div class="chip-list">
+        <button class="chip" onclick="fillAsset('MXRF11','FII',9.85,12.2)">MXRF11 (FII Papel)</button>
+        <button class="chip" onclick="fillAsset('HGLG11','FII',156.00,8.5)">HGLG11 (FII Logística)</button>
+        <button class="chip" onclick="fillAsset('XPML11','FII',102.50,9.8)">XPML11 (FII Shopping)</button>
+        <button class="chip" onclick="fillAsset('KNCR11','FII',103.20,12.5)">KNCR11 (FII CDI)</button>
+        <button class="chip" onclick="fillAsset('BBAS3','ACAO',26.40,9.5)">BBAS3 (Banco do Brasil)</button>
+        <button class="chip" onclick="fillAsset('TAEE11','ACAO',34.80,8.8)">TAEE11 (Taesa Energia)</button>
+        <button class="chip" onclick="fillAsset('ITUB4','ACAO',33.50,6.2)">ITUB4 (Itaú)</button>
+        <button class="chip" onclick="fillAsset('WEGE3','ACAO',52.00,1.6)">WEGE3 (WEG)</button>
+      </div>
 
-<div class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label>Ticker</label>
+          <input type="text" id="invTicker" placeholder="Ex: MXRF11" style="text-transform:uppercase;">
+        </div>
+        <div class="field">
+          <label>Classe</label>
+          <select id="invTipo">
+            <option value="FII">FII (Fundo Imobiliário)</option>
+            <option value="ACAO">Ação</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantidade</label>
+          <input type="number" id="invQtd" min="1" step="1" placeholder="10">
+        </div>
+        <div class="field">
+          <label>Preço Pago (R$)</label>
+          <input type="number" id="invPreco" step="0.01" placeholder="9.85">
+        </div>
+        <div class="field">
+          <label>Dividend Yield Anual (%)</label>
+          <input type="number" id="invDy" step="0.1" placeholder="12.0">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px; padding:11px; background:var(--accent); border-color:var(--accent);" onclick="addAsset()">Adicionar à Carteira</button>
+    </div>
 
-<h3>📈 Projeção</h3>
-
-<div id="projecao"></div>
-
-</div>
-
-<div class="card">
-
-<h3>🔥 Sequência</h3>
-
-<div id="sequencia"></div>
-
-</div>
-
-<div class="card">
-
-<h3>🏆 Conquistas</h3>
-
-<div id="conquistas"></div>
-
-</div>
-
-<div class="card">
-
-<h3>📋 Histórico</h3>
-
-<table id="historico"></table>
-
-</div>
-
-<div class="card">
-
-<button class="laranja" onclick="exportar()">
-📤 Exportar Backup
-</button>
-
-<button class="vermelho" onclick="limparTudo()">
-🗑 Limpar Tudo
-</button>
-
-</div>
-
+    <div class="card">
+      <div class="section-title"><span>💼 Minha Carteira Consolidada</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ativo</th>
+              <th>Classe</th>
+              <th>Cotas</th>
+              <th>Preço Médio</th>
+              <th>Total Investido</th>
+              <th>Div. Mensal Est.</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="assetTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-
-let dados =
-JSON.parse(localStorage.getItem("dados99")) || [];
-
-function salvar(){
-localStorage.setItem(
-"dados99",
-JSON.stringify(dados)
-);
-}
-
-function moeda(v){
-return v.toLocaleString(
-'pt-BR',
-{
-style:'currency',
-currency:'BRL'
-});
-}
-
-function depositar50(){
-
-dados.push({
-data:new Date().toLocaleDateString('pt-BR'),
-valor:50
-});
-
-salvar();
-atualizar();
-}
-
-function adicionarValor(){
-
-let valor =
-parseFloat(
-document.getElementById("valor").value
-);
-
-if(isNaN(valor)||valor<=0){
-alert("Informe um valor válido");
-return;
-}
-
-dados.push({
-data:new Date().toLocaleDateString('pt-BR'),
-valor:valor
-});
-
-document.getElementById("valor").value="";
-
-salvar();
-
-atualizar();
-}
-
-function excluir(indice){
-
-if(confirm("Excluir lançamento?")){
-
-dados.splice(indice,1);
-
-salvar();
-
-atualizar();
-}
-}
-
-function mensagemSemana(){
-
-let dia = new Date().getDay();
-
-let texto="";
-
-if(dia===1){
-texto="🔔 Faltam 2 dias para depositar R$ 50";
-}
-else if(dia===2){
-texto="🔔 Falta 1 dia para depositar R$ 50";
-}
-else if(dia===3){
-texto="✅ Hoje é dia de depositar R$ 50";
-}
-else{
-texto="💪 Continue firme na meta";
-}
-
-document.getElementById("alerta").innerHTML=texto;
-}
-
-function criarConquistas(total){
-
-let html="";
-
-if(total>=500){
-html+='<span class="badge">R$ 500</span>';
-}
-
-if(total>=1000){
-html+='<span class="badge">R$ 1.000</span>';
-}
-
-if(total>=2500){
-html+='<span class="badge">R$ 2.500</span>';
-}
-
-if(total>=5000){
-html+='<span class="badge">R$ 5.000</span>';
-}
-
-if(total>=10000){
-html+='<span class="badge">R$ 10.000</span>';
-}
-
-document.getElementById(
-"conquistas"
-).innerHTML=html || "Primeira conquista aguardando...";
-}
-
-function atualizar(){
-
-mensagemSemana();
-
-let total = 0;
-
-dados.forEach(x=>total+=x.valor);
-
-document.getElementById(
-"total"
-).innerHTML=moeda(total);
-
-let meta =
-Number(
-document.getElementById("meta").value
-);
-
-let falta = meta-total;
-
-if(falta<0){
-falta=0;
-}
-
-document.getElementById(
-"faltam"
-).innerHTML=
-"Faltam "+
-moeda(falta)+
-" para a meta.";
-
-let perc =
-(total/meta)*100;
-
-if(perc>100){
-perc=100;
-}
-
-document.getElementById(
-"barra"
-).style.width=
-perc+"%";
-
-let semanas=52;
-
-let previsto=
-total+
-(semanas*50);
-
-document.getElementById(
-"projecao"
-).innerHTML=
-"Se continuar colocando R$ 50 por semana, poderá chegar a aproximadamente <b>"+
-moeda(previsto)+
-"</b>.";
-
-document.getElementById(
-"sequencia"
-).innerHTML=
-dados.length+
-" depósitos registrados.";
-
-criarConquistas(total);
-
-let tabela =
-document.getElementById(
-"historico"
-);
-
-tabela.innerHTML="";
-
-dados.slice().reverse().forEach(
-(item,index)=>{
-
-let real =
-dados.length-1-index;
-
-let linha=
-`
-<tr>
-<td>${item.data}</td>
-<td>${moeda(item.valor)}</td>
-<td>
-<button
-style="background:red;width:auto;padding:4px 8px;"
-onclick="excluir(${real})">
-X
-</button>
-</td>
-</tr>
-`;
-
-tabela.innerHTML+=linha;
-});
-}
-
-function limparTudo(){
-
-if(confirm(
-"Apagar todos os dados?"
-)){
-
-dados=[];
-
-salvar();
-
-atualizar();
-}
-}
-
-function exportar(){
-
-let texto=
-JSON.stringify(dados);
-
-navigator.clipboard.writeText(texto);
-
-alert(
-"Backup copiado para a área de transferência."
-);
-}
-
-document
-.getElementById("meta")
-.addEventListener(
-"change",
-atualizar
-);
-
-atualizar();
-
+  const STORAGE_KEY = 'gestao_pro_v3_data';
+  const CDI_ANUAL = 0.1365; // 13,65% a.a.
+
+  let state = {
+    theme: 'dark',
+    bancaIni: 100,
+    stakePct: 3,
+    metaDia: 10,
+    stopDia: 6,
+    bets: [],
+    pay99: {
+      modo: 1.10,
+      meta: 5000,
+      ops: []
+    },
+    assets: []
+  };
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+    }
+    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Escuro' : '☀️ Claro';
+    document.getElementById('cfgBancaIni').value = state.bancaIni;
+    document.getElementById('cfgStakePct').value = state.stakePct;
+    document.getElementById('cfgMetaDia').value = state.metaDia;
+    document.getElementById('cfgStopDia').value = state.stopDia;
+    document.getElementById('cfg99Modo').value = state.pay99.modo;
+    document.getElementById('cfg99Meta').value = state.pay99.meta;
+    renderAll();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function fmtBRL(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function todayStr() {
+    return new Date().toLocaleDateString('pt-BR');
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Escuro' : '☀️ Claro';
+    saveState();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
+  }
+
+  /* ===== BANCA ===== */
+  function saveBancaCfg() {
+    state.bancaIni = parseFloat(document.getElementById('cfgBancaIni').value) || 100;
+    state.stakePct = parseFloat(document.getElementById('cfgStakePct').value) || 3;
+    state.metaDia = parseFloat(document.getElementById('cfgMetaDia').value) || 10;
+    state.stopDia = parseFloat(document.getElementById('cfgStopDia').value) || 6;
+    saveState();
+    renderBanca();
+  }
+
+  function addBet() {
+    const jogo = document.getElementById('betJogo').value.trim();
+    const mercado = document.getElementById('betMercado').value.trim() || 'Mercado Principal';
+    const odd = parseFloat(document.getElementById('betOdd').value);
+    const valor = parseFloat(document.getElementById('betValor').value);
+    const status = document.getElementById('betStatus').value;
+
+    if (!jogo || !odd || !valor) return alert('Preencha o jogo, a odd e o valor da entrada.');
+
+    state.bets.unshift({
+      id: Date.now(),
+      date: todayStr(),
+      jogo, mercado, odd, valor, status
+    });
+
+    document.getElementById('betJogo').value = '';
+    document.getElementById('betOdd').value = '';
+    saveState();
+    renderBanca();
+  }
+
+  function setBetStatus(id, status) {
+    const b = state.bets.find(x => x.id === id);
+    if (b) { b.status = status; saveState(); renderBanca(); }
+  }
+
+  function delBet(id) {
+    state.bets = state.bets.filter(x => x.id !== id);
+    saveState();
+    renderBanca();
+  }
+
+  function resetBancaOnly() {
+    if (confirm('Deseja limpar todo o histórico de apostas?')) {
+      state.bets = [];
+      saveState();
+      renderBanca();
+    }
+  }
+
+  function renderBanca() {
+    let lucro = 0, wins = 0, losses = 0, totalApostado = 0, lucroHoje = 0;
+    const hoje = todayStr();
+
+    state.bets.forEach(b => {
+      if (b.status === 'GREEN') {
+        const res = b.valor * (b.odd - 1);
+        lucro += res;
+        wins++;
+        totalApostado += b.valor;
+        if (b.date === hoje) lucroHoje += res;
+      } else if (b.status === 'RED') {
+        lucro -= b.valor;
+        losses++;
+        totalApostado += b.valor;
+        if (b.date === hoje) lucroHoje -= b.valor;
+      }
+    });
+
+    const bancaAtual = Math.max(0, state.bancaIni + lucro);
+    const unid = bancaAtual * (state.stakePct / 100);
+    const roi = totalApostado > 0 ? (lucro / totalApostado) * 100 : 0;
+    const winRate = (wins + losses) > 0 ? (wins / (wins + losses)) * 100 : 0;
+
+    document.getElementById('kpiBanca').textContent = fmtBRL(bancaAtual);
+    document.getElementById('kpiBancaIni').textContent = fmtBRL(state.bancaIni);
+    const lucroEl = document.getElementById('kpiLucro');
+    lucroEl.textContent = (lucro >= 0 ? '+ ' : '') + fmtBRL(lucro);
+    lucroEl.className = 'kpi-value mono ' + (lucro >= 0 ? 'pos' : 'neg');
+    document.getElementById('kpiRoi').textContent = `ROI: ${roi.toFixed(1)}%`;
+
+    document.getElementById('kpiUnidade').textContent = fmtBRL(unid);
+    document.getElementById('kpiGestaoPct').textContent = `${state.stakePct}% da banca`;
+    document.getElementById('kpiWinRate').textContent = `${winRate.toFixed(0)}%`;
+    document.getElementById('kpiRecord').textContent = `${wins}W - ${losses}L`;
+
+    document.getElementById('pillHalf').textContent = fmtBRL(unid * 0.5);
+    document.getElementById('pillOne').textContent = fmtBRL(unid);
+    document.getElementById('pillTwo').textContent = fmtBRL(unid * 2);
+
+    // Alertas diários
+    const alertBox = document.getElementById('dailyAlert');
+    const metaVal = state.bancaIni * (state.metaDia / 100);
+    const stopVal = state.bancaIni * (state.stopDia / 100);
+    if (lucroHoje >= metaVal && metaVal > 0) {
+      alertBox.className = 'alert-box alert-win show';
+      alertBox.innerHTML = `<span>🎯 Meta diária batida (+${fmtBRL(lucroHoje)})! Considere transferir o lucro para a aba 99Pay.</span>`;
+    } else if (lucroHoje <= -stopVal && stopVal > 0) {
+      alertBox.className = 'alert-box alert-stop show';
+      alertBox.innerHTML = `<span>🛑 Stop Loss diário atingido (${fmtBRL(lucroHoje)}). Pare as operações hoje para proteger sua banca.</span>`;
+    } else {
+      alertBox.className = 'alert-box';
+    }
+
+    const filter = document.getElementById('filterBet').value;
+    const filtered = state.bets.filter(b => filter === 'ALL' || b.status === filter);
+    const tbody = document.getElementById('betTableBody');
+    tbody.innerHTML = filtered.length ? filtered.map(b => {
+      const badge = b.status === 'GREEN' ? '<span class="badge b-green">Green</span>' :
+                    b.status === 'RED' ? '<span class="badge b-red">Red</span>' :
+                    '<span class="badge b-pend">Pendente</span>';
+      const ret = b.status === 'GREEN' ? `+${fmtBRL(b.valor * (b.odd - 1))}` :
+                  b.status === 'RED' ? `-${fmtBRL(b.valor)}` : fmtBRL(b.valor * b.odd);
+      return `<tr>
+        <td>${b.date}</td>
+        <td><strong>${b.jogo}</strong><br><span style="color:var(--muted);font-size:11px;">${b.mercado}</span></td>
+        <td class="mono">${b.odd.toFixed(2)}</td>
+        <td class="mono">${fmtBRL(b.valor)}</td>
+        <td class="mono ${b.status==='GREEN'?'pos':b.status==='RED'?'neg':''}">${ret}</td>
+        <td>${badge}</td>
+        <td>
+          ${b.status === 'PENDING' ? `
+            <button class="btn btn-sm" onclick="setBetStatus(${b.id},'GREEN')">✅</button>
+            <button class="btn btn-sm" onclick="setBetStatus(${b.id},'RED')">❌</button>
+          ` : ''}
+          <button class="btn btn-sm btn-danger" onclick="delBet(${b.id})">🗑️</button>
+        </td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma aposta registrada ainda.</td></tr>';
+  }
+
+  /* ===== 99PAY ===== */
+  function save99Cfg() {
+    state.pay99.modo = parseFloat(document.getElementById('cfg99Modo').value) || 1.10;
+    state.pay99.meta = parseFloat(document.getElementById('cfg99Meta').value) || 5000;
+    saveState();
+    render99Pay();
+  }
+
+  function add99Op() {
+    const tipo = document.getElementById('op99Tipo').value;
+    const valor = parseFloat(document.getElementById('op99Valor').value);
+    const desc = document.getElementById('op99Desc').value.trim() || (tipo === 'DEPOSITO' ? 'Aporte na 99Pay' : tipo === 'RENDIMENTO' ? 'Rendimento diário' : 'Resgate');
+    if (!valor || valor <= 0) return alert('Informe um valor válido.');
+
+    state.pay99.ops.unshift({
+      id: Date.now(),
+      date: todayStr(),
+      tipo, valor, desc
+    });
+    document.getElementById('op99Valor').value = '';
+    document.getElementById('op99Desc').value = '';
+    saveState();
+    render99Pay();
+  }
+
+  function del99Op(id) {
+    state.pay99.ops = state.pay99.ops.filter(x => x.id !== id);
+    saveState();
+    render99Pay();
+  }
+
+  function calc99MonthlyGain(saldo, mult) {
+    const taxaBaseMensal = Math.pow(1 + CDI_ANUAL * mult, 1/12) - 1;
+    const taxaExcMensal = Math.pow(1 + CDI_ANUAL * 0.80, 1/12) - 1;
+    if (saldo <= 5000) return saldo * taxaBaseMensal;
+    return (5000 * taxaBaseMensal) + ((saldo - 5000) * taxaExcMensal);
+  }
+
+  function render99Pay() {
+    let saldo = 0;
+    state.pay99.ops.forEach(op => {
+      if (op.tipo === 'RESGATE') saldo -= op.valor;
+      else saldo += op.valor;
+    });
+    saldo = Math.max(0, saldo);
+
+    const mult = state.pay99.modo;
+    const ganhoMes = calc99MonthlyGain(saldo, mult);
+    const ganhoDia = ganhoMes / 21; // dias úteis médios
+    const pctMeta = Math.min(100, (saldo / state.pay99.meta) * 100);
+
+    document.getElementById('kpi99Total').textContent = fmtBRL(saldo);
+    document.getElementById('kpi99Faixa').textContent = saldo > 5000 ? 'Até R$ 5k: ' + Math.round(mult*100) + '% | Acima: 80%' : `Faixa ativa: ${Math.round(mult*100)}% do CDI`;
+    document.getElementById('kpi99Dia').textContent = '+ ' + fmtBRL(ganhoDia);
+    document.getElementById('kpi99Mes').textContent = '+ ' + fmtBRL(ganhoMes);
+    document.getElementById('kpi99MetaPct').textContent = pctMeta.toFixed(1) + '%';
+    document.getElementById('kpi99MetaVal').textContent = 'Alvo: ' + fmtBRL(state.pay99.meta);
+    document.getElementById('metaLabel99').textContent = `${fmtBRL(saldo)} / ${fmtBRL(state.pay99.meta)}`;
+    document.getElementById('progress99').style.width = pctMeta + '%';
+
+    // Simulador
+    const aporte = parseFloat(document.getElementById('sim99Aporte').value) || 0;
+    const meses = parseInt(document.getElementById('sim99Meses').value) || 12;
+    let simSaldo = saldo;
+    let totalAportado = saldo;
+    for (let m = 0; m < meses; m++) {
+      simSaldo += calc99MonthlyGain(simSaldo, mult) + aporte;
+      totalAportado += aporte;
+    }
+    document.getElementById('sim99Inv').textContent = fmtBRL(totalAportado);
+    document.getElementById('sim99Juros').textContent = '+ ' + fmtBRL(simSaldo - totalAportado);
+    document.getElementById('sim99Final').textContent = fmtBRL(simSaldo);
+
+    const tbody = document.getElementById('table99Body');
+    tbody.innerHTML = state.pay99.ops.length ? state.pay99.ops.map(op => {
+      const isOut = op.tipo === 'RESGATE';
+      const badge = op.tipo === 'DEPOSITO' ? '<span class="badge b-green">Depósito</span>' :
+                    op.tipo === 'RENDIMENTO' ? '<span class="badge b-pend">Rendimento</span>' :
+                    '<span class="badge b-red">Resgate</span>';
+      return `<tr>
+        <td>${op.date}</td>
+        <td>${badge}</td>
+        <td>${op.desc}</td>
+        <td class="mono ${isOut?'neg':'pos'}">${isOut?'-':'+'} ${fmtBRL(op.valor)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="del99Op(${op.id})">🗑️</button></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhuma movimentação na 99Pay ainda.</td></tr>';
+  }
+
+  /* ===== INVESTIMENTOS B3 ===== */
+  function fillAsset(ticker, tipo, preco, dy) {
+    document.getElementById('invTicker').value = ticker;
+    document.getElementById('invTipo').value = tipo;
+    document.getElementById('invPreco').value = preco;
+    document.getElementById('invDy').value = dy;
+    document.getElementById('invQtd').focus();
+  }
+
+  function addAsset() {
+    const ticker = document.getElementById('invTicker').value.trim().toUpperCase();
+    const tipo = document.getElementById('invTipo').value;
+    const qtd = parseInt(document.getElementById('invQtd').value);
+    const preco = parseFloat(document.getElementById('invPreco').value);
+    const dy = parseFloat(document.getElementById('invDy').value) || 0;
+
+    if (!ticker || !qtd || !preco) return alert('Preencha Ticker, Quantidade e Preço.');
+
+    const existing = state.assets.find(a => a.ticker === ticker);
+    if (existing) {
+      const novoTotal = (existing.qtd * existing.preco) + (qtd * preco);
+      existing.qtd += qtd;
+      existing.preco = novoTotal / existing.qtd;
+      if (dy > 0) existing.dy = dy;
+    } else {
+      state.assets.push({ id: Date.now(), ticker, tipo, qtd, preco, dy });
+    }
+
+    document.getElementById('invTicker').value = '';
+    document.getElementById('invQtd').value = '';
+    document.getElementById('invPreco').value = '';
+    saveState();
+    renderAssets();
+  }
+
+  function delAsset(id) {
+    state.assets = state.assets.filter(a => a.id !== id);
+    saveState();
+    renderAssets();
+  }
+
+  function renderAssets() {
+    let total = 0, divAno = 0, totalFii = 0, totalAcao = 0;
+    state.assets.forEach(a => {
+      const val = a.qtd * a.preco;
+      total += val;
+      divAno += val * (a.dy / 100);
+      if (a.tipo === 'FII') totalFii += val;
+      else totalAcao += val;
+    });
+
+    const divMes = divAno / 12;
+    const yieldMedio = total > 0 ? (divAno / total) * 100 : 0;
+    const pctFii = total > 0 ? Math.round((totalFii / total) * 100) : 0;
+    const pctAcao = total > 0 ? 100 - pctFii : 0;
+
+    document.getElementById('kpiPatrimonio').textContent = fmtBRL(total);
+    document.getElementById('kpiQtdAtivos').textContent = `${state.assets.length} ativos na carteira`;
+    document.getElementById('kpiDivMes').textContent = fmtBRL(divMes);
+    document.getElementById('kpiYieldMedio').textContent = `DY médio: ${yieldMedio.toFixed(1)}% a.a.`;
+    document.getElementById('kpiDivAno').textContent = fmtBRL(divAno);
+    document.getElementById('kpiSplit').textContent = `${pctFii}% / ${pctAcao}%`;
+
+    const tbody = document.getElementById('assetTableBody');
+    tbody.innerHTML = state.assets.length ? state.assets.map(a => {
+      const tot = a.qtd * a.preco;
+      const dMes = (tot * (a.dy / 100)) / 12;
+      return `<tr>
+        <td><strong>${a.ticker}</strong></td>
+        <td><span class="badge ${a.tipo==='FII'?'b-fii':'b-green'}">${a.tipo}</span></td>
+        <td class="mono">${a.qtd}</td>
+        <td class="mono">${fmtBRL(a.preco)}</td>
+        <td class="mono"><strong>${fmtBRL(tot)}</strong></td>
+        <td class="mono pos">+ ${fmtBRL(dMes)}/mês</td>
+        <td><button class="btn btn-sm btn-danger" onclick="delAsset(${a.id})">🗑️</button></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Nenhum ativo cadastrado. Use os botões rápidos acima para simular!</td></tr>';
+  }
+
+  /* ===== BACKUP ===== */
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup-gestao-pro-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        state = JSON.parse(ev.target.result);
+        saveState();
+        loadState();
+        alert('Backup restaurado com sucesso!');
+      } catch (err) {
+        alert('Arquivo inválido.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    renderBanca();
+    render99Pay();
+    renderAssets();
+  }
+
+  loadState();
 </script>
-
 </body>
 </html>
