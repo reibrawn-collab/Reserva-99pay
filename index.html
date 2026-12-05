@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gestão Pro • Banca, 99Pay & Carteira B3</title>
+  <title>King Ventura & Gestão Pro • Financeiro Completo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #131926;
-      --surface-2: #1a2234;
-      --border: #263147;
-      --text: #f1f5f9;
+      --bg: #090d16;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: #253047;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #10b981;
       --primary-soft: rgba(16, 185, 129, 0.14);
@@ -21,10 +21,12 @@
       --accent-soft: rgba(59, 130, 246, 0.14);
       --gold: #f59e0b;
       --gold-soft: rgba(245, 158, 11, 0.15);
+      --pizza: #f97316;
+      --pizza-soft: rgba(249, 115, 22, 0.15);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --radius: 16px;
-      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
     }
     [data-theme="light"] {
       --bg: #f1f5f9;
@@ -39,6 +41,8 @@
       --accent-soft: rgba(37, 99, 235, 0.1);
       --gold: #d97706;
       --gold-soft: rgba(217, 119, 6, 0.12);
+      --pizza: #ea580c;
+      --pizza-soft: rgba(234, 88, 12, 0.12);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.1);
       --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
@@ -49,111 +53,114 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
       -webkit-tap-highlight-color: transparent;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    
+    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #lockScreen.hidden { display: none; }
+    .lock-card {
+      width: 100%; max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--pizza), var(--gold));
+      display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #fff;
+    }
+    .pin-input {
+      text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 800;
+      padding: 14px; margin: 14px 0; font-family: 'JetBrains Mono', monospace;
+    }
+
     /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
     }
     .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      max-width: 1140px; margin: 0 auto; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, var(--pizza), var(--gold));
       display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 18px;
     }
-    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
     /* Buttons & Inputs */
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.2s;
       font-family: inherit;
     }
     .btn:hover { border-color: var(--primary); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-gold { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+    .btn-pizza { background: var(--pizza); color: #fff; border-color: var(--pizza); font-weight: 700; }
+    .btn-gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); font-weight: 700; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
     .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
 
     /* Navigation Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       background: var(--surface);
       padding: 6px;
       border-radius: 14px;
       border: 1px solid var(--border);
       margin-bottom: 18px;
     }
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
     .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.2s;
-      font-family: inherit;
-      text-align: center;
+      border: none; background: transparent; color: var(--muted);
+      padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+      cursor: pointer; transition: 0.2s; font-family: inherit; text-align: center;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-    }
-    .tab-btn[data-tab="99pay"].active {
-      background: var(--gold);
-      color: #0b0f17;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
-    }
-    .tab-btn[data-tab="invest"].active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-    }
+    .tab-btn[data-tab="pizza"].active { background: var(--pizza); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+    .tab-btn[data-tab="banca"].active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .tab-btn[data-tab="99pay"].active { background: var(--gold); color: #0b0f17; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+    .tab-btn[data-tab="invest"].active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
     .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    .tab-content.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Grid & Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -165,28 +172,23 @@
       box-shadow: var(--shadow);
     }
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
-    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-value { font-size: 21px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .pos { color: var(--primary); }
     .neg { color: var(--danger); }
     .gold-txt { color: var(--gold); }
+    .pizza-txt { color: var(--pizza); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
     input, select {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-family: inherit;
-      width: 100%;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-family: inherit; width: 100%;
     }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
 
@@ -209,22 +211,21 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th { text-align: left; color: var(--muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; }
     td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    .badge {
-      padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block;
-    }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block; }
     .b-green { background: var(--primary-soft); color: var(--primary); }
     .b-red { background: var(--danger-soft); color: var(--danger); }
     .b-pend { background: var(--gold-soft); color: var(--gold); }
     .b-fii { background: var(--accent-soft); color: var(--accent); }
+    .b-pizza { background: var(--pizza-soft); color: var(--pizza); }
 
-    /* Chips */
+    /* Chips & Pills */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip:hover { border-color: var(--pizza); color: var(--pizza); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .stat-pill {
       background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; flex: 1; min-width: 110px;
     }
@@ -234,16 +235,45 @@
 </head>
 <body>
 
+<!-- ================= TELA DE BLOQUEIO (PIN) ================= -->
+<div id="lockScreen">
+  <div class="lock-card" id="lockCreateBox" style="display:none;">
+    <div class="lock-logo">👑</div>
+    <h2 style="font-size:19px; font-weight:800;">Criar Senha de Acesso</h2>
+    <p style="font-size:12px; color:var(--muted); margin-top:6px;">
+      Como o link fica online no GitHub, defina um PIN numérico para proteger o acesso no dia a dia.
+    </p>
+    <input type="password" inputmode="numeric" maxlength="8" id="newPinInput" class="pin-input" placeholder="••••">
+    <div class="field" style="text-align:left; margin-bottom:14px;">
+      <label>Palavra de segurança (para recuperar se esquecer)</label>
+      <input type="text" id="newRecoveryInput" placeholder="Ex: Nome do pet ou time">
+    </div>
+    <button class="btn btn-pizza" style="width:100%; justify-content:center; padding:12px;" onclick="createPin()">Salvar Senha e Entrar</button>
+  </div>
+
+  <div class="lock-card" id="lockLoginBox" style="display:none;">
+    <div class="lock-logo">🔒</div>
+    <h2 style="font-size:19px; font-weight:800;">Painel Protegido</h2>
+    <p style="font-size:12px; color:var(--muted); margin-top:4px;">King Ventura & Gestão Financeira</p>
+    <input type="password" inputmode="numeric" maxlength="8" id="loginPinInput" class="pin-input" placeholder="••••" onkeyup="if(event.key==='Enter') unlockApp()">
+    <button class="btn btn-pizza" style="width:100%; justify-content:center; padding:12px;" onclick="unlockApp()">Desbloquear Painel</button>
+    <button class="btn" style="width:100%; justify-content:center; margin-top:8px; border:none; background:transparent; color:var(--muted);" onclick="recoverPin()">Esqueci minha senha</button>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-icon">G$</div>
+      <div class="brand-icon">👑</div>
       <div>
-        <h1>Gestão Financeira Pro</h1>
-        <span>Banca Esportiva • 99Pay • Carteira B3</span>
+        <h1>King Ventura & Gestão Pro</h1>
+        <span>Pizzaria • Banca • 99Pay • Carteira B3</span>
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn" onclick="lockNow()" title="Bloquear tela">🔒 Bloquear</button>
+      <button class="btn" onclick="changePinPrompt()" title="Alterar PIN">🔑 PIN</button>
       <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️ Claro</button>
       <button class="btn" onclick="exportBackup()">💾 Backup</button>
       <label class="btn" style="cursor:pointer;">
@@ -255,13 +285,130 @@
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" data-tab="banca" onclick="switchTab('banca')">⚽ Banca</button>
+    <button class="tab-btn active" data-tab="pizza" onclick="switchTab('pizza')">🍕 Pizzaria</button>
+    <button class="tab-btn" data-tab="banca" onclick="switchTab('banca')">⚽ Banca</button>
     <button class="tab-btn" data-tab="99pay" onclick="switchTab('99pay')">🟡 99Pay</button>
     <button class="tab-btn" data-tab="invest" onclick="switchTab('invest')">📈 FIIs & Ações</button>
   </div>
 
-  <!-- ================= ABA 1: GESTÃO DE BANCA ================= -->
-  <div id="tab-banca" class="tab-content active">
+  <!-- ================= ABA 1: PIZZARIA DELIVERY ================= -->
+  <div id="tab-pizza" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Faturamento (Vendas)</div>
+        <div class="kpi-value mono pos" id="kpiPizzaIn">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiPizzaQtdVendas">0 pedidos registrados</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Gastos & Insumos</div>
+        <div class="kpi-value mono neg" id="kpiPizzaOut">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiPizzaQtdGastos">0 saídas registradas</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Lucro Líquido</div>
+        <div class="kpi-value mono pizza-txt" id="kpiPizzaNet">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiPizzaMargem">Margem: 0.0%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Ticket Médio Venda</div>
+        <div class="kpi-value mono" id="kpiPizzaTicket">R$ 0,00</div>
+        <div class="kpi-sub">King Ventura Delivery</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Lançamento Pizzaria -->
+      <div class="card">
+        <div class="section-title"><span>🍕 Lançar Movimento da Pizzaria</span></div>
+        <div class="chip-list">
+          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pedido Pizza Grande 35cm',55)">+ Grande 35cm</button>
+          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pedido Brotinho 25cm',32)">+ Brotinho 25cm</button>
+          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Combo 10% OFF + Refri',75)">+ Combo</button>
+          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Farinha / Fermento / Óleo','')">- Massa/Insumos</button>
+          <button class="chip" onclick="quickPizza('GASTO','Recheios & Catupiry','Mussarela / Catupiry / Calabresa','')">- Recheios</button>
+          <button class="chip" onclick="quickPizza('GASTO','Embalagens & Gás','Caixas 25cm/35cm / Gás','')">- Embalagens/Gás</button>
+          <button class="chip" onclick="quickPizza('GASTO','Entregas & Motoboy','Taxa Entrega / Gasolina Titan','')">- Entrega</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="pzTipo">
+              <option value="VENDA">🟢 Entrada (Venda / Pedido)</option>
+              <option value="GASTO">🔴 Saída (Gasto / Insumo)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Categoria</label>
+            <select id="pzCat">
+              <option value="Vendas & Pedidos">Vendas & Pedidos</option>
+              <option value="Insumos & Massa">Insumos & Massa</option>
+              <option value="Recheios & Catupiry">Recheios & Catupiry</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Embalagens & Gás">Embalagens & Gás</option>
+              <option value="Entregas & Motoboy">Entregas & Motoboy</option>
+              <option value="Marketing & Anúncios">Marketing & Anúncios</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="number" id="pzValor" step="0.50" placeholder="55.00">
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="pzData">
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Descrição</label>
+            <input type="text" id="pzDesc" placeholder="Ex: 2 Pizzas Grandes + Entrega Tarumã">
+          </div>
+        </div>
+        <button class="btn btn-pizza" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addPizzaOp()">Salvar Lançamento</button>
+      </div>
+
+      <!-- Resumo por Categoria -->
+      <div class="card">
+        <div class="section-title">
+          <span>📊 Resumo de Gastos por Categoria</span>
+          <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
+        </div>
+        <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Histórico Pizzaria -->
+    <div class="card">
+      <div class="section-title">
+        <span>🧾 Fluxo de Caixa — King Ventura Pizzaria</span>
+        <div style="display:flex; gap:6px;">
+          <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
+            <option value="ALL">Todos</option>
+            <option value="VENDA">Somente Vendas</option>
+            <option value="GASTO">Somente Gastos</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="pizzaTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ABA 2: GESTÃO DE BANCA ================= -->
+  <div id="tab-banca" class="tab-content">
     <div id="dailyAlert" class="alert-box"></div>
 
     <div class="kpi-grid">
@@ -288,7 +435,6 @@
     </div>
 
     <div class="grid-2">
-      <!-- Config & Stake -->
       <div class="card">
         <div class="section-title">
           <span>⚙️ Parâmetros & Trava Diária</span>
@@ -319,7 +465,6 @@
         </div>
       </div>
 
-      <!-- Nova Entrada -->
       <div class="card">
         <div class="section-title"><span>➕ Registrar Entrada</span></div>
         <div class="form-grid">
@@ -352,7 +497,6 @@
       </div>
     </div>
 
-    <!-- Diário -->
     <div class="card">
       <div class="section-title">
         <span>📋 Diário de Operações</span>
@@ -382,7 +526,7 @@
     </div>
   </div>
 
-  <!-- ================= ABA 2: COFRINHO 99PAY ================= -->
+  <!-- ================= ABA 3: COFRINHO 99PAY ================= -->
   <div id="tab-99pay" class="tab-content">
     <div class="kpi-grid">
       <div class="card">
@@ -419,7 +563,6 @@
     </div>
 
     <div class="grid-2">
-      <!-- Lançar na 99Pay -->
       <div class="card">
         <div class="section-title"><span>🟡 Movimentar 99Pay</span></div>
         <div class="form-grid">
@@ -449,13 +592,12 @@
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>Observação</label>
-            <input type="text" id="op99Desc" placeholder="Ex: Aporte semanal / Lucro da banca">
+            <input type="text" id="op99Desc" placeholder="Ex: Aporte semanal / Lucro pizzaria">
           </div>
         </div>
         <button class="btn btn-gold" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="add99Op()">Confirmar Movimentação</button>
       </div>
 
-      <!-- Simulador 99Pay -->
       <div class="card">
         <div class="section-title"><span>🧮 Simulador de Crescimento 99Pay</span></div>
         <div class="form-grid">
@@ -498,7 +640,7 @@
     </div>
   </div>
 
-  <!-- ================= ABA 3: FIIS & AÇÕES ================= -->
+  <!-- ================= ABA 4: FIIS & AÇÕES ================= -->
   <div id="tab-invest" class="tab-content">
     <div class="kpi-grid">
       <div class="card">
@@ -561,7 +703,7 @@
           <input type="number" id="invDy" step="0.1" placeholder="12.0">
         </div>
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px; padding:11px; background:var(--accent); border-color:var(--accent);" onclick="addAsset()">Adicionar à Carteira</button>
+      <button class="btn btn-accent" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addAsset()">Adicionar à Carteira</button>
     </div>
 
     <div class="card">
@@ -587,37 +729,46 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'gestao_pro_v3_data';
-  const CDI_ANUAL = 0.1365; // 13,65% a.a.
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v4';
+  const CDI_ANUAL = 0.1365;
 
   let state = {
     theme: 'dark',
+    security: { pin: '', recovery: '' },
+    pizzaOps: [],
     bancaIni: 100,
     stakePct: 3,
     metaDia: 10,
     stopDia: 6,
     bets: [],
-    pay99: {
-      modo: 1.10,
-      meta: 5000,
-      ops: []
-    },
+    pay99: { modo: 1.10, meta: 5000, ops: [] },
     assets: []
   };
 
   function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+      try {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          security: { ...state.security, ...(parsed.security || {}) },
+          pay99: { ...state.pay99, ...(parsed.pay99 || {}) }
+        };
+      } catch (e) {}
     }
     document.documentElement.setAttribute('data-theme', state.theme || 'dark');
     document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Escuro' : '☀️ Claro';
+    document.getElementById('pzData').value = new Date().toISOString().slice(0, 10);
     document.getElementById('cfgBancaIni').value = state.bancaIni;
     document.getElementById('cfgStakePct').value = state.stakePct;
     document.getElementById('cfgMetaDia').value = state.metaDia;
     document.getElementById('cfgStopDia').value = state.stopDia;
     document.getElementById('cfg99Modo').value = state.pay99.modo;
     document.getElementById('cfg99Meta').value = state.pay99.meta;
+
+    initLockScreen();
     renderAll();
   }
 
@@ -625,12 +776,96 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  /* ===== SEGURANÇA / PIN ===== */
+  function initLockScreen() {
+    const lock = document.getElementById('lockScreen');
+    const createBox = document.getElementById('lockCreateBox');
+    const loginBox = document.getElementById('lockLoginBox');
+
+    if (!state.security.pin) {
+      lock.classList.remove('hidden');
+      createBox.style.display = 'block';
+      loginBox.style.display = 'none';
+    } else if (sessionStorage.getItem('kv_unlocked') === '1') {
+      lock.classList.add('hidden');
+    } else {
+      lock.classList.remove('hidden');
+      createBox.style.display = 'none';
+      loginBox.style.display = 'block';
+      setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
+    }
+  }
+
+  function createPin() {
+    const pin = document.getElementById('newPinInput').value.trim();
+    const rec = document.getElementById('newRecoveryInput').value.trim();
+    if (pin.length < 4) return alert('Escolha um PIN de pelo menos 4 números.');
+    if (!rec) return alert('Preencha a palavra de segurança para recuperação.');
+    state.security.pin = pin;
+    state.security.recovery = rec.toLowerCase();
+    saveState();
+    sessionStorage.setItem('kv_unlocked', '1');
+    document.getElementById('lockScreen').classList.add('hidden');
+  }
+
+  function unlockApp() {
+    const typed = document.getElementById('loginPinInput').value.trim();
+    if (typed === state.security.pin) {
+      sessionStorage.setItem('kv_unlocked', '1');
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('lockScreen').classList.add('hidden');
+    } else {
+      alert('Senha incorreta! Tente novamente.');
+      document.getElementById('loginPinInput').value = '';
+    }
+  }
+
+  function lockNow() {
+    sessionStorage.removeItem('kv_unlocked');
+    initLockScreen();
+  }
+
+  function recoverPin() {
+    const ans = prompt('Digite sua palavra de segurança cadastrada:');
+    if (!ans) return;
+    if (ans.trim().toLowerCase() === state.security.recovery) {
+      const novo = prompt('Palavra correta! Digite o novo PIN (mínimo 4 dígitos):');
+      if (novo && novo.trim().length >= 4) {
+        state.security.pin = novo.trim();
+        saveState();
+        sessionStorage.setItem('kv_unlocked', '1');
+        document.getElementById('lockScreen').classList.add('hidden');
+        alert('Senha atualizada com sucesso!');
+      }
+    } else {
+      alert('Palavra de segurança incorreta.');
+    }
+  }
+
+  function changePinPrompt() {
+    const atual = prompt('Digite o PIN atual:');
+    if (atual !== state.security.pin) return alert('PIN atual incorreto.');
+    const novo = prompt('Digite o novo PIN (mínimo 4 dígitos):');
+    if (novo && novo.trim().length >= 4) {
+      state.security.pin = novo.trim();
+      saveState();
+      alert('PIN alterado com sucesso!');
+    }
+  }
+
+  /* ===== UTILITÁRIOS ===== */
   function fmtBRL(v) {
     return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   function todayStr() {
     return new Date().toLocaleDateString('pt-BR');
+  }
+
+  function fmtISODate(iso) {
+    if (!iso) return todayStr();
+    const p = iso.split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
   }
 
   function toggleTheme() {
@@ -643,6 +878,120 @@
   function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
+  }
+
+  /* ===== PIZZARIA DELIVERY ===== */
+  function quickPizza(tipo, cat, desc, valor) {
+    document.getElementById('pzTipo').value = tipo;
+    document.getElementById('pzCat').value = cat;
+    document.getElementById('pzDesc').value = desc;
+    document.getElementById('pzValor').value = valor;
+    document.getElementById('pzValor').focus();
+  }
+
+  function addPizzaOp() {
+    const tipo = document.getElementById('pzTipo').value;
+    const cat = document.getElementById('pzCat').value;
+    const valor = parseFloat(document.getElementById('pzValor').value);
+    const data = document.getElementById('pzData').value || new Date().toISOString().slice(0, 10);
+    const desc = document.getElementById('pzDesc').value.trim() || cat;
+
+    if (!valor || valor <= 0) return alert('Informe um valor válido.');
+
+    state.pizzaOps.unshift({ id: Date.now(), tipo, cat, valor, data, desc });
+    document.getElementById('pzValor').value = '';
+    document.getElementById('pzDesc').value = '';
+    saveState();
+    renderPizza();
+  }
+
+  function delPizzaOp(id) {
+    state.pizzaOps = state.pizzaOps.filter(x => x.id !== id);
+    saveState();
+    renderPizza();
+  }
+
+  function transferPizzaProfit() {
+    let vendas = 0, gastos = 0;
+    state.pizzaOps.forEach(o => { if (o.tipo === 'VENDA') vendas += o.valor; else gastos += o.valor; });
+    const lucro = vendas - gastos;
+    if (lucro <= 0) return alert('Ainda não há saldo positivo de lucro para transferir.');
+    const valStr = prompt(`Lucro líquido atual da pizzaria: ${fmtBRL(lucro)}.\nQuanto deseja registrar como depósito na 99Pay?`, lucro.toFixed(2));
+    const val = parseFloat(valStr);
+    if (!val || val <= 0) return;
+    state.pay99.ops.unshift({
+      id: Date.now(),
+      date: todayStr(),
+      tipo: 'DEPOSITO',
+      valor: val,
+      desc: 'Lucro King Ventura Pizzaria'
+    });
+    saveState();
+    render99Pay();
+    switchTab('99pay');
+    alert(`${fmtBRL(val)} adicionado ao extrato da 99Pay!`);
+  }
+
+  function renderPizza() {
+    let vendas = 0, gastos = 0, qtdVendas = 0, qtdGastos = 0;
+    const catMap = {};
+
+    state.pizzaOps.forEach(o => {
+      if (o.tipo === 'VENDA') {
+        vendas += o.valor;
+        qtdVendas++;
+      } else {
+        gastos += o.valor;
+        qtdGastos++;
+        catMap[o.cat] = (catMap[o.cat] || 0) + o.valor;
+      }
+    });
+
+    const lucro = vendas - gastos;
+    const margem = vendas > 0 ? (lucro / vendas) * 100 : 0;
+    const ticket = qtdVendas > 0 ? vendas / qtdVendas : 0;
+
+    document.getElementById('kpiPizzaIn').textContent = fmtBRL(vendas);
+    document.getElementById('kpiPizzaQtdVendas').textContent = `${qtdVendas} vendas registradas`;
+    document.getElementById('kpiPizzaOut').textContent = fmtBRL(gastos);
+    document.getElementById('kpiPizzaQtdGastos').textContent = `${qtdGastos} despesas registradas`;
+
+    const netEl = document.getElementById('kpiPizzaNet');
+    netEl.textContent = fmtBRL(lucro);
+    netEl.className = 'kpi-value mono ' + (lucro >= 0 ? 'pizza-txt' : 'neg');
+    document.getElementById('kpiPizzaMargem').textContent = `Margem líquida: ${margem.toFixed(1)}%`;
+    document.getElementById('kpiPizzaTicket').textContent = fmtBRL(ticket);
+
+    // Resumo categorias
+    const catDiv = document.getElementById('pizzaCatSummary');
+    const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+    catDiv.innerHTML = cats.length ? cats.map(([c, v]) => {
+      const pct = gastos > 0 ? (v / gastos) * 100 : 0;
+      return `
+        <div style="background:var(--surface-2); border:1px solid var(--border); padding:9px 12px; border-radius:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span>${c}</span>
+            <span class="mono neg">${fmtBRL(v)} (${pct.toFixed(0)}%)</span>
+          </div>
+          <div class="progress-bar" style="height:6px; margin:6px 0 0;">
+            <div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div>
+          </div>
+        </div>`;
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhum gasto registrado ainda. Use os botões rápidos ao lado para lançar insumos, embalagens ou entregas.</p>';
+
+    const filter = document.getElementById('filterPizza').value;
+    const list = state.pizzaOps.filter(o => filter === 'ALL' || o.tipo === filter);
+    const tbody = document.getElementById('pizzaTableBody');
+    tbody.innerHTML = list.length ? list.map(o => `
+      <tr>
+        <td>${fmtISODate(o.data)}</td>
+        <td><span class="badge ${o.tipo==='VENDA'?'b-green':'b-red'}">${o.tipo==='VENDA'?'Venda':'Gasto'}</span></td>
+        <td><span class="badge b-pizza">${o.cat}</span></td>
+        <td><strong>${o.desc}</strong></td>
+        <td class="mono ${o.tipo==='VENDA'?'pos':'neg'}">${o.tipo==='VENDA'?'+':'-'} ${fmtBRL(o.valor)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="delPizzaOp(${o.id})">🗑️</button></td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum lançamento na pizzaria ainda.</td></tr>';
   }
 
   /* ===== BANCA ===== */
@@ -664,12 +1013,7 @@
 
     if (!jogo || !odd || !valor) return alert('Preencha o jogo, a odd e o valor da entrada.');
 
-    state.bets.unshift({
-      id: Date.now(),
-      date: todayStr(),
-      jogo, mercado, odd, valor, status
-    });
-
+    state.bets.unshift({ id: Date.now(), date: todayStr(), jogo, mercado, odd, valor, status });
     document.getElementById('betJogo').value = '';
     document.getElementById('betOdd').value = '';
     saveState();
@@ -735,13 +1079,12 @@
     document.getElementById('pillOne').textContent = fmtBRL(unid);
     document.getElementById('pillTwo').textContent = fmtBRL(unid * 2);
 
-    // Alertas diários
     const alertBox = document.getElementById('dailyAlert');
     const metaVal = state.bancaIni * (state.metaDia / 100);
     const stopVal = state.bancaIni * (state.stopDia / 100);
     if (lucroHoje >= metaVal && metaVal > 0) {
       alertBox.className = 'alert-box alert-win show';
-      alertBox.innerHTML = `<span>🎯 Meta diária batida (+${fmtBRL(lucroHoje)})! Considere transferir o lucro para a aba 99Pay.</span>`;
+      alertBox.innerHTML = `<span>🎯 Meta diária batida (+${fmtBRL(lucroHoje)})! Considere guardar o lucro na aba 99Pay.</span>`;
     } else if (lucroHoje <= -stopVal && stopVal > 0) {
       alertBox.className = 'alert-box alert-stop show';
       alertBox.innerHTML = `<span>🛑 Stop Loss diário atingido (${fmtBRL(lucroHoje)}). Pare as operações hoje para proteger sua banca.</span>`;
@@ -790,11 +1133,7 @@
     const desc = document.getElementById('op99Desc').value.trim() || (tipo === 'DEPOSITO' ? 'Aporte na 99Pay' : tipo === 'RENDIMENTO' ? 'Rendimento diário' : 'Resgate');
     if (!valor || valor <= 0) return alert('Informe um valor válido.');
 
-    state.pay99.ops.unshift({
-      id: Date.now(),
-      date: todayStr(),
-      tipo, valor, desc
-    });
+    state.pay99.ops.unshift({ id: Date.now(), date: todayStr(), tipo, valor, desc });
     document.getElementById('op99Valor').value = '';
     document.getElementById('op99Desc').value = '';
     saveState();
@@ -824,7 +1163,7 @@
 
     const mult = state.pay99.modo;
     const ganhoMes = calc99MonthlyGain(saldo, mult);
-    const ganhoDia = ganhoMes / 21; // dias úteis médios
+    const ganhoDia = ganhoMes / 21;
     const pctMeta = Math.min(100, (saldo / state.pay99.meta) * 100);
 
     document.getElementById('kpi99Total').textContent = fmtBRL(saldo);
@@ -836,7 +1175,6 @@
     document.getElementById('metaLabel99').textContent = `${fmtBRL(saldo)} / ${fmtBRL(state.pay99.meta)}`;
     document.getElementById('progress99').style.width = pctMeta + '%';
 
-    // Simulador
     const aporte = parseFloat(document.getElementById('sim99Aporte').value) || 0;
     const meses = parseInt(document.getElementById('sim99Meses').value) || 12;
     let simSaldo = saldo;
@@ -949,7 +1287,7 @@
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `backup-gestao-pro-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `backup-king-ventura-pro-${new Date().toISOString().slice(0,10)}.json`;
     a.click();
   }
 
@@ -971,6 +1309,7 @@
   }
 
   function renderAll() {
+    renderPizza();
     renderBanca();
     render99Pay();
     renderAssets();
