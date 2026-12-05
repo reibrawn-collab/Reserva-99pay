@@ -250,6 +250,10 @@
       background: var(--surface-2); border: 1px solid var(--border);
       padding: 7px 10px; border-radius: 9px; font-size: 12px; margin-bottom: 6px;
     }
+    .sim-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -291,6 +295,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn" onclick="copyDailySummary()" title="Copiar resumo do dia para WhatsApp">📋 Resumo do Dia</button>
       <button class="btn" onclick="lockNow()" title="Bloquear tela">🔒 Bloquear</button>
       <button class="btn" onclick="changePinPrompt()" title="Alterar PIN">🔑 PIN</button>
       <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️ Claro</button>
@@ -319,7 +324,7 @@
       <div class="card">
         <div class="kpi-label">Faturamento (Vendas)</div>
         <div class="kpi-value mono pos" id="kpiPizzaIn">R$ 0,00</div>
-        <div class="kpi-sub" id="kpiPizzaQtdVendas">0 pedidos registrados</div>
+        <div class="kpi-sub" id="kpiPizzaPayMix">Pix: R$ 0 • Entrega/App: R$ 0</div>
       </div>
       <div class="card">
         <div class="kpi-label">Gastos & Despesas</div>
@@ -339,7 +344,7 @@
       <div class="card">
         <div class="kpi-label">Ticket Médio Venda</div>
         <div class="kpi-value mono" id="kpiPizzaTicket">R$ 0,00</div>
-        <div class="kpi-sub">King Ventura Delivery</div>
+        <div class="kpi-sub" id="kpiPizzaQtdVendas">0 pedidos registrados</div>
       </div>
     </div>
 
@@ -393,6 +398,20 @@
             </select>
           </div>
 
+          <div class="field" id="pzPayWrap">
+            <label>Pagamento / Canal</label>
+            <select id="pzPay">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão/Entrega">Cartão / Maquininha</option>
+              <option value="iFood/App">iFood / App</option>
+            </select>
+          </div>
+          <div class="field" id="pzFeeWrap">
+            <label>Taxa Entrega (R$)</label>
+            <input type="number" id="pzFee" step="0.50" placeholder="0.00" oninput="onSelectRecipeForSale()">
+          </div>
+
           <div class="field" id="pzRecipeWrap" style="grid-column: span 2;">
             <label>Pizza / Sabor 1 (Baixa Estoque)</label>
             <select id="pzRecipeId" onchange="onSelectRecipeForSale()">
@@ -437,13 +456,63 @@
         <button class="btn btn-pizza" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addPizzaOp()">Salvar Lançamento</button>
       </div>
 
-      <!-- Resumo por Categoria -->
-      <div class="card">
-        <div class="section-title">
-          <span>📊 Despesas por Categoria</span>
-          <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
+      <!-- Coluna Direita: Resumo por Categoria + Simulador de Combo & Permutas -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <div class="section-title">
+            <span>📊 Despesas por Categoria</span>
+            <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
+          </div>
+          <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
-        <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🧮 Simulador de Combo & Promoção</span>
+            <button class="btn btn-sm" onclick="loadTwoPizzaPromoSim()">2 Grandes R$ 64</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Qtd Grandes 35cm</label>
+              <input type="number" id="simPzGrandes" min="0" value="2" oninput="renderComboSim()">
+            </div>
+            <div class="field">
+              <label>Qtd Brotinhos 25cm</label>
+              <input type="number" id="simPzBrotos" min="0" value="0" oninput="renderComboSim()">
+            </div>
+            <div class="field">
+              <label>Preço Combo (R$)</label>
+              <input type="number" id="simPzPreco" step="1" value="64" oninput="renderComboSim()">
+            </div>
+            <div class="field">
+              <label>Custo Extra/Frete (R$)</label>
+              <input type="number" id="simPzExtra" step="1" value="5" oninput="renderComboSim()">
+            </div>
+          </div>
+          <div class="sim-box">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>CMV Estimado dos Itens:</span>
+              <strong class="mono neg" id="simPzCmv">R$ 0,00</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>Lucro Bruto do Combo:</span>
+              <strong class="mono pos" id="simPzLucro">R$ 0,00</strong>
+            </div>
+            <div style="font-size:11px; color:var(--muted);" id="simPzBreakEven">
+              Comparativo vs. venda avulsa calculado com seu CMV atual.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🤝 Controle de Permutas</span>
+            <button class="btn btn-sm btn-warn" onclick="addOrUpdateBarter()">+ / Acertar Permuta</button>
+          </div>
+          <div id="barterSummaryBox" style="font-size:12px; color:var(--muted);">
+            Nenhuma permuta ativa cadastrada.
+          </div>
+        </div>
       </div>
     </div>
 
@@ -451,12 +520,19 @@
     <div class="card">
       <div class="section-title">
         <span>🧾 Fluxo de Caixa & Perdas — King Ventura Pizzaria</span>
-        <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
-          <option value="ALL">Todos</option>
-          <option value="VENDA">Somente Vendas</option>
-          <option value="GASTO">Somente Despesas</option>
-          <option value="PERDA">Somente Perdas / Permutas</option>
-        </select>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="filterPizzaPeriod" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
+            <option value="ALL">Todo o Período</option>
+            <option value="TODAY">Hoje</option>
+            <option value="7D">Últimos 7 Dias</option>
+          </select>
+          <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
+            <option value="ALL">Todos os Tipos</option>
+            <option value="VENDA">Somente Vendas</option>
+            <option value="GASTO">Somente Despesas</option>
+            <option value="PERDA">Somente Perdas / Permutas</option>
+          </select>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -464,7 +540,7 @@
             <tr>
               <th>Data</th>
               <th>Tipo</th>
-              <th>Categoria</th>
+              <th>Categoria / Pag.</th>
               <th>Descrição</th>
               <th>Valor / Custo Real</th>
               <th>Ação</th>
@@ -935,7 +1011,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'king_ventura_gestao_pro_v11';
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v12';
   const CDI_ANUAL = 0.1365;
 
   const DEFAULT_STOCK = [
@@ -1198,6 +1274,7 @@
     stock: JSON.parse(JSON.stringify(DEFAULT_STOCK)),
     recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)),
     pizzaOps: [],
+    barter: { partner: '', total: 0, used: 0 },
     bancaIni: 100,
     stakePct: 3,
     metaDia: 10,
@@ -1216,6 +1293,7 @@
           ...state,
           ...parsed,
           security: { ...state.security, ...(parsed.security || {}) },
+          barter: { ...state.barter, ...(parsed.barter || {}) },
           pay99: { ...state.pay99, ...(parsed.pay99 || {}) }
         };
       } catch (e) {}
@@ -1340,6 +1418,10 @@
     return new Date().toLocaleDateString('pt-BR');
   }
 
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
   function fmtISODate(iso) {
     if (!iso) return todayStr();
     const p = iso.split('-');
@@ -1358,6 +1440,37 @@
     document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
   }
 
+  function copyDailySummary() {
+    const hoje = todayISO();
+    const todayOps = state.pizzaOps.filter(o => o.data === hoje);
+    const source = todayOps.length ? todayOps : state.pizzaOps;
+    const label = todayOps.length ? `Hoje (${todayStr()})` : 'Geral Acumulado';
+
+    let vendas = 0, gastos = 0, perdas = 0, qtdV = 0;
+    source.forEach(o => {
+      if (o.tipo === 'VENDA') { vendas += o.valor; qtdV++; }
+      else if (o.tipo === 'GASTO') gastos += o.valor;
+      else if (o.tipo === 'PERDA') perdas += o.valor;
+    });
+    const lucro = vendas - gastos;
+    const low = getLowStockItems().map(i => `${i.nome} (${i.qtd}${i.un})`).join(', ') || 'Nenhum';
+
+    const txt = [
+      `👑 *King Ventura Pizzaria — Fechamento (${label})*`,
+      `🟢 Vendas (${qtdV}): ${fmtBRL(vendas)}`,
+      `🔴 Despesas: ${fmtBRL(gastos)}`,
+      `🟠 Perdas/Permutas: ${fmtBRL(perdas)}`,
+      `💰 Lucro Líquido: ${fmtBRL(lucro)}`,
+      `📦 Estoque baixo: ${low}`
+    ].join('\n');
+
+    navigator.clipboard?.writeText(txt).then(() => {
+      alert('Resumo copiado para a área de transferência! Pronto para colar no WhatsApp.');
+    }).catch(() => {
+      prompt('Copie o resumo abaixo:', txt);
+    });
+  }
+
   /* ===== ESTOQUE & FICHAS TÉCNICAS ===== */
   function restoreDefaultCatalog() {
     if (!confirm('Deseja restaurar os 29 itens de estoque (com preços médios de referência) e os 24 sabores oficiais?')) return;
@@ -1366,6 +1479,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
     alert('Cardápio, bebidas, embalagens e preços restaurados!');
   }
 
@@ -1388,6 +1502,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function replenishStock(id) {
@@ -1411,6 +1526,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function editStockExact(id) {
@@ -1436,6 +1552,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function recordStockLoss(id) {
@@ -1454,8 +1571,9 @@
       id: Date.now(),
       tipo: 'PERDA',
       cat: 'Perda de Insumo / Validade',
+      pay: '-',
       valor: costVal,
-      data: new Date().toISOString().slice(0, 10),
+      data: todayISO(),
       desc: `Perda ${lossVal}${item.un} de ${item.nome} (${motivo})`,
       deducted: [{ stockId: item.id, qtd: lossVal }]
     });
@@ -1472,6 +1590,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function addIngToDraft() {
@@ -1525,6 +1644,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function delRecipe(id) {
@@ -1533,6 +1653,7 @@
     saveState();
     renderStock();
     renderPizza();
+    renderComboSim();
   }
 
   function getLowStockItems() {
@@ -1620,10 +1741,13 @@
     }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma ficha técnica encontrada.</p>';
   }
 
-  /* ===== PIZZARIA DELIVERY ===== */
+  /* ===== PIZZARIA DELIVERY, SIMULADOR & PERMUTAS ===== */
   function toggleRecipeSelect() {
     const tipo = document.getElementById('pzTipo').value;
     const usesStock = (tipo === 'VENDA' || tipo === 'PERDA');
+    const isSale = (tipo === 'VENDA');
+    document.getElementById('pzPayWrap').style.display = isSale ? 'flex' : 'none';
+    document.getElementById('pzFeeWrap').style.display = isSale ? 'flex' : 'none';
     document.getElementById('pzRecipeWrap').style.display = usesStock ? 'flex' : 'none';
     document.getElementById('pzRecipe2Wrap').style.display = usesStock ? 'flex' : 'none';
     document.getElementById('pzQtdWrap').style.display = usesStock ? 'flex' : 'none';
@@ -1639,7 +1763,7 @@
     } else if (tipo === 'GASTO') {
       valLabel.textContent = 'Valor da Despesa (R$)';
     } else {
-      valLabel.textContent = 'Valor da Venda (R$)';
+      valLabel.textContent = 'Valor Total c/ Entrega (R$)';
       document.getElementById('pzCat').value = 'Vendas & Pedidos';
     }
   }
@@ -1649,9 +1773,10 @@
     const rec1Id = document.getElementById('pzRecipeId').value;
     const rec2Id = document.getElementById('pzRecipeId2').value;
     const drinkId = document.getElementById('pzDrinkId').value;
+    const fee = parseFloat(document.getElementById('pzFee').value) || 0;
 
     const rec1 = state.recipes.find(r => r.id === rec1Id);
-    const rec2 = state.recipes.find(r => r.id === rec2Id);
+    const rec2 = rec2Id ? state.recipes.find(r => r.id === rec2Id) : null;
     const drink = state.stock.find(s => s.id === drinkId);
 
     const qtdPizza = parseInt(document.getElementById('pzQtdPizza').value) || 1;
@@ -1694,8 +1819,8 @@
         document.getElementById('pzValor').value = totalCostVal.toFixed(2);
         document.getElementById('pzDesc').value = `Perda/Baixa: ${parts.join(' + ')}`;
       } else {
-        document.getElementById('pzValor').value = totalSellVal.toFixed(2);
-        document.getElementById('pzDesc').value = parts.join(' + ');
+        document.getElementById('pzValor').value = (totalSellVal + fee).toFixed(2);
+        document.getElementById('pzDesc').value = parts.join(' + ') + (fee > 0 ? ` (+Taxa ${fmtBRL(fee)})` : '');
       }
     }
   }
@@ -1716,8 +1841,10 @@
   function addPizzaOp() {
     const tipo = document.getElementById('pzTipo').value;
     const cat = document.getElementById('pzCat').value;
+    const pay = tipo === 'VENDA' ? document.getElementById('pzPay').value : '-';
+    const fee = tipo === 'VENDA' ? (parseFloat(document.getElementById('pzFee').value) || 0) : 0;
     const valor = parseFloat(document.getElementById('pzValor').value) || 0;
-    const data = document.getElementById('pzData').value || new Date().toISOString().slice(0, 10);
+    const data = document.getElementById('pzData').value || todayISO();
     const desc = document.getElementById('pzDesc').value.trim() || cat;
 
     const usesStock = (tipo === 'VENDA' || tipo === 'PERDA');
@@ -1771,8 +1898,9 @@
       }
     }
 
-    state.pizzaOps.unshift({ id: Date.now(), tipo, cat, valor, data, desc, deducted });
+    state.pizzaOps.unshift({ id: Date.now(), tipo, cat, pay, fee, valor, data, desc, deducted });
     document.getElementById('pzValor').value = '';
+    document.getElementById('pzFee').value = '';
     document.getElementById('pzDesc').value = '';
     document.getElementById('pzRecipeId').value = '';
     document.getElementById('pzRecipeId2').value = '';
@@ -1781,6 +1909,15 @@
     document.getElementById('pzQtdDrink').value = 1;
     saveState();
     renderStock();
+    renderPizza();
+  }
+
+  function repeatPizzaOp(id) {
+    const op = state.pizzaOps.find(x => x.id === id);
+    if (!op) return;
+    const clone = { ...op, id: Date.now(), data: todayISO(), deducted: [] };
+    state.pizzaOps.unshift(clone);
+    saveState();
     renderPizza();
   }
 
@@ -1821,6 +1958,87 @@
     alert(`${fmtBRL(val)} adicionado ao extrato da 99Pay!`);
   }
 
+  function loadTwoPizzaPromoSim() {
+    document.getElementById('simPzGrandes').value = 2;
+    document.getElementById('simPzBrotos').value = 0;
+    document.getElementById('simPzPreco').value = 64;
+    document.getElementById('simPzExtra').value = 0;
+    renderComboSim();
+  }
+
+  function renderComboSim() {
+    const qG = parseInt(document.getElementById('simPzGrandes').value) || 0;
+    const qB = parseInt(document.getElementById('simPzBrotos').value) || 0;
+    const preco = parseFloat(document.getElementById('simPzPreco').value) || 0;
+    const extra = parseFloat(document.getElementById('simPzExtra').value) || 0;
+
+    const grandes = state.recipes.filter(r => r.size === 'G');
+    const brotos = state.recipes.filter(r => r.size === 'B');
+    const avgCostG = grandes.length ? grandes.reduce((s, r) => s + calcRecipeCost(r), 0) / grandes.length : 14;
+    const avgCostB = brotos.length ? brotos.reduce((s, r) => s + calcRecipeCost(r), 0) / brotos.length : 7;
+    const avgSellG = grandes.length ? grandes.reduce((s, r) => s + r.preco, 0) / grandes.length : 42;
+
+    const cmvTotal = (qG * avgCostG) + (qB * avgCostB) + extra;
+    const lucroCombo = preco - cmvTotal;
+    const lucroCheioG = avgSellG - avgCostG;
+
+    document.getElementById('simPzCmv').textContent = fmtBRL(cmvTotal);
+    const lucroEl = document.getElementById('simPzLucro');
+    lucroEl.textContent = fmtBRL(lucroCombo);
+    lucroEl.className = 'mono ' + (lucroCombo >= 0 ? 'pos' : 'neg');
+
+    if (qG > 0 && lucroCombo > 0 && lucroCheioG > 0) {
+      const ratio = (qG * lucroCheioG) / lucroCombo;
+      document.getElementById('simPzBreakEven').textContent =
+        `Para empatar o lucro de ${qG} grande(s) a preço cheio (${fmtBRL(qG * lucroCheioG)}), venda ~${ratio.toFixed(1)}x este combo.`;
+    } else {
+      document.getElementById('simPzBreakEven').textContent =
+        `Margem estimada do combo: ${preco > 0 ? ((lucroCombo / preco) * 100).toFixed(1) : '0.0'}%.`;
+    }
+  }
+
+  function addOrUpdateBarter() {
+    const partner = prompt('Nome do parceiro de permuta:', state.barter.partner || 'Parceiro');
+    if (!partner) return;
+    const totalStr = prompt('Crédito total combinado (em pizzas/itens):', state.barter.total || 0);
+    const usedStr = prompt('Quantidade já retirada/abatida:', state.barter.used || 0);
+    const total = Math.max(0, parseInt(totalStr) || 0);
+    const used = Math.max(0, parseInt(usedStr) || 0);
+    state.barter = { partner: partner.trim(), total, used };
+    saveState();
+    renderBarter();
+  }
+
+  function consumeBarterOne() {
+    if (state.barter.used < state.barter.total) {
+      state.barter.used += 1;
+      saveState();
+      renderBarter();
+    } else {
+      alert('Saldo da permuta já esgotado.');
+    }
+  }
+
+  function renderBarter() {
+    const box = document.getElementById('barterSummaryBox');
+    if (!state.barter || state.barter.total <= 0) {
+      box.innerHTML = 'Nenhuma permuta ativa cadastrada. Clique em <strong>+ / Acertar Permuta</strong> para controlar créditos e retiradas.';
+      return;
+    }
+    const saldo = Math.max(0, state.barter.total - state.barter.used);
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--text);">${state.barter.partner}</strong> •
+          Total: <span class="mono">${state.barter.total}</span> •
+          Retirados: <span class="mono neg">${state.barter.used}</span> •
+          Saldo: <strong class="mono pos">${saldo}</strong>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="consumeBarterOne()">-1 Retirada</button>
+      </div>
+    `;
+  }
+
   function renderPizza() {
     const recSel1 = document.getElementById('pzRecipeId');
     const recSel2 = document.getElementById('pzRecipeId2');
@@ -1858,13 +2076,26 @@
       pzBanner.className = 'alert-box';
     }
 
-    let vendas = 0, gastos = 0, perdas = 0, qtdVendas = 0, qtdPerdas = 0, totalDiarias = 0;
+    const period = document.getElementById('filterPizzaPeriod').value;
+    const now = new Date();
+    const cut7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const hoje = todayISO();
+
+    const periodOps = state.pizzaOps.filter(o => {
+      if (period === 'TODAY') return o.data === hoje;
+      if (period === '7D') return o.data >= cut7d;
+      return true;
+    });
+
+    let vendas = 0, gastos = 0, perdas = 0, qtdVendas = 0, qtdPerdas = 0, totalDiarias = 0, totalPix = 0, totalAppFee = 0;
     const catMap = {};
 
-    state.pizzaOps.forEach(o => {
+    periodOps.forEach(o => {
       if (o.tipo === 'VENDA') {
         vendas += o.valor;
         qtdVendas++;
+        if (o.pay === 'Pix') totalPix += o.valor;
+        else totalAppFee += o.valor;
       } else if (o.tipo === 'PERDA') {
         perdas += o.valor;
         qtdPerdas++;
@@ -1882,7 +2113,7 @@
     const ticket = qtdVendas > 0 ? vendas / qtdVendas : 0;
 
     document.getElementById('kpiPizzaIn').textContent = fmtBRL(vendas);
-    document.getElementById('kpiPizzaQtdVendas').textContent = `${qtdVendas} vendas registradas`;
+    document.getElementById('kpiPizzaPayMix').textContent = `Pix: ${fmtBRL(totalPix)} • Outros: ${fmtBRL(totalAppFee)}`;
     document.getElementById('kpiPizzaOut').textContent = fmtBRL(gastos);
     document.getElementById('kpiPizzaDiarias').textContent = `Diárias: ${fmtBRL(totalDiarias)}`;
     document.getElementById('kpiPizzaLoss').textContent = fmtBRL(perdas);
@@ -1893,6 +2124,7 @@
     netEl.className = 'kpi-value mono ' + (lucro >= 0 ? 'pizza-txt' : 'neg');
     document.getElementById('kpiPizzaMargem').textContent = `Margem líquida: ${margem.toFixed(1)}%`;
     document.getElementById('kpiPizzaTicket').textContent = fmtBRL(ticket);
+    document.getElementById('kpiPizzaQtdVendas').textContent = `${qtdVendas} pedidos registrados`;
 
     const catDiv = document.getElementById('pizzaCatSummary');
     const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
@@ -1910,8 +2142,8 @@
         </div>`;
     }).join('') : '<p style="font-size:12px; color:var(--muted);">Cadastre os preços pagos nos insumos e embalagens na aba <strong>📦 Estoque</strong> para calcular automaticamente o CMV e o custo exato das perdas.</p>';
 
-    const filter = document.getElementById('filterPizza').value;
-    const list = state.pizzaOps.filter(o => filter === 'ALL' || o.tipo === filter);
+    const filterType = document.getElementById('filterPizza').value;
+    const list = periodOps.filter(o => filterType === 'ALL' || o.tipo === filterType);
     const tbody = document.getElementById('pizzaTableBody');
     tbody.innerHTML = list.length ? list.map(o => {
       const typeBadge = o.tipo === 'VENDA' ? '<span class="badge b-green">Venda</span>' :
@@ -1919,16 +2151,20 @@
                         '<span class="badge b-red">Despesa</span>';
       const valClass = o.tipo === 'VENDA' ? 'pos' : o.tipo === 'PERDA' ? 'gold-txt' : 'neg';
       const prefix = o.tipo === 'VENDA' ? '+' : o.tipo === 'PERDA' ? 'Custo ' : '-';
+      const payLabel = o.tipo === 'VENDA' && o.pay ? ` • ${o.pay}` : '';
       return `
       <tr>
         <td>${fmtISODate(o.data)}</td>
         <td>${typeBadge}</td>
-        <td><span class="badge b-pizza">${o.cat}</span></td>
+        <td><span class="badge b-pizza">${o.cat}${payLabel}</span></td>
         <td><strong>${o.desc}</strong> ${o.deducted && o.deducted.length ? '<span class="badge b-purple">Estoque -</span>' : ''}</td>
         <td class="mono ${valClass}">${prefix}${fmtBRL(o.valor)}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="delPizzaOp(${o.id})">🗑️</button></td>
+        <td style="display:flex; gap:4px;">
+          <button class="btn btn-sm" onclick="repeatPizzaOp(${o.id})" title="Repetir lançamento hoje">🔁</button>
+          <button class="btn btn-sm btn-danger" onclick="delPizzaOp(${o.id})">🗑️</button>
+        </td>
       </tr>`;
-    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum lançamento na pizzaria ainda.</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nenhum lançamento encontrado neste filtro.</td></tr>';
   }
 
   /* ===== BANCA ===== */
@@ -2224,7 +2460,7 @@
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `backup-king-ventura-pro-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `backup-king-ventura-pro-${todayISO()}.json`;
     a.click();
   }
 
@@ -2248,6 +2484,8 @@
   function renderAll() {
     renderStock();
     renderPizza();
+    renderComboSim();
+    renderBarter();
     renderBanca();
     render99Pay();
     renderAssets();
