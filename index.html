@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>King Ventura & Gestão Pro • Financeiro Completo</title>
+  <title>King Ventura & Gestão Pro • Pizzaria, Estoque & Finanças</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -23,8 +23,10 @@
       --gold-soft: rgba(245, 158, 11, 0.15);
       --pizza: #f97316;
       --pizza-soft: rgba(249, 115, 22, 0.15);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.15);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-soft: rgba(239, 68, 68, 0.15);
       --radius: 16px;
       --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
     }
@@ -43,6 +45,8 @@
       --gold-soft: rgba(217, 119, 6, 0.12);
       --pizza: #ea580c;
       --pizza-soft: rgba(234, 88, 12, 0.12);
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.12);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.1);
       --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
@@ -53,11 +57,11 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 44px;
+      padding-bottom: 48px;
       -webkit-tap-highlight-color: transparent;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
 
     /* Lock Screen */
     #lockScreen {
@@ -93,7 +97,7 @@
       position: sticky; top: 0; z-index: 50;
     }
     .header-inner {
-      max-width: 1140px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1160px; margin: 0 auto; padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -125,6 +129,7 @@
     .btn:hover { border-color: var(--primary); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-pizza { background: var(--pizza); color: #fff; border-color: var(--pizza); font-weight: 700; }
+    .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); font-weight: 700; }
     .btn-gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); font-weight: 700; }
     .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
@@ -133,7 +138,7 @@
     /* Navigation Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       background: var(--surface);
       padding: 6px;
@@ -141,21 +146,31 @@
       border: 1px solid var(--border);
       margin-bottom: 18px;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 680px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 420px) {
       .tabs { grid-template-columns: repeat(2, 1fr); }
     }
     .tab-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+      padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 12px;
       cursor: pointer; transition: 0.2s; font-family: inherit; text-align: center;
+      position: relative;
     }
     .tab-btn[data-tab="pizza"].active { background: var(--pizza); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+    .tab-btn[data-tab="estoque"].active { background: var(--purple); color: #fff; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3); }
     .tab-btn[data-tab="banca"].active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
     .tab-btn[data-tab="99pay"].active { background: var(--gold); color: #0b0f17; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
     .tab-btn[data-tab="invest"].active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
     .tab-content { display: none; }
     .tab-content.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--danger); margin-left: 4px; vertical-align: middle;
+    }
 
     /* Grid & Cards */
     .kpi-grid {
@@ -178,12 +193,13 @@
     .neg { color: var(--danger); }
     .gold-txt { color: var(--gold); }
     .pizza-txt { color: var(--pizza); }
+    .purple-txt { color: var(--purple); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
     input, select {
@@ -200,11 +216,12 @@
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--primary)); transition: width 0.3s; }
     .alert-box {
       padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
-      margin-bottom: 14px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .alert-box.show { display: flex; }
     .alert-win { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
     .alert-stop { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .alert-warn { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); }
 
     /* Tables */
     .table-wrap { overflow-x: auto; margin-top: 10px; }
@@ -217,6 +234,7 @@
     .b-pend { background: var(--gold-soft); color: var(--gold); }
     .b-fii { background: var(--accent-soft); color: var(--accent); }
     .b-pizza { background: var(--pizza-soft); color: var(--pizza); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
 
     /* Chips & Pills */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -231,6 +249,12 @@
     }
     .stat-pill span { display: block; font-size: 10px; color: var(--muted); }
     .stat-pill strong { font-size: 14px; }
+
+    .recipe-item-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
@@ -241,7 +265,7 @@
     <div class="lock-logo">👑</div>
     <h2 style="font-size:19px; font-weight:800;">Criar Senha de Acesso</h2>
     <p style="font-size:12px; color:var(--muted); margin-top:6px;">
-      Como o link fica online no GitHub, defina um PIN numérico para proteger o acesso no dia a dia.
+      Defina um PIN numérico para proteger o painel da King Ventura e suas finanças pessoais.
     </p>
     <input type="password" inputmode="numeric" maxlength="8" id="newPinInput" class="pin-input" placeholder="••••">
     <div class="field" style="text-align:left; margin-bottom:14px;">
@@ -268,7 +292,7 @@
       <div class="brand-icon">👑</div>
       <div>
         <h1>King Ventura & Gestão Pro</h1>
-        <span>Pizzaria • Banca • 99Pay • Carteira B3</span>
+        <span>Pizzaria • Estoque • Banca • 99Pay • B3</span>
       </div>
     </div>
     <div class="header-actions">
@@ -286,6 +310,7 @@
 <div class="container">
   <div class="tabs">
     <button class="tab-btn active" data-tab="pizza" onclick="switchTab('pizza')">🍕 Pizzaria</button>
+    <button class="tab-btn" data-tab="estoque" onclick="switchTab('estoque')">📦 Estoque <span id="stockDot" class="nav-dot" style="display:none;"></span></button>
     <button class="tab-btn" data-tab="banca" onclick="switchTab('banca')">⚽ Banca</button>
     <button class="tab-btn" data-tab="99pay" onclick="switchTab('99pay')">🟡 99Pay</button>
     <button class="tab-btn" data-tab="invest" onclick="switchTab('invest')">📈 FIIs & Ações</button>
@@ -293,6 +318,8 @@
 
   <!-- ================= ABA 1: PIZZARIA DELIVERY ================= -->
   <div id="tab-pizza" class="tab-content active">
+    <div id="pizzaStockBanner" class="alert-box alert-stop"></div>
+
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Faturamento (Vendas)</div>
@@ -317,23 +344,22 @@
     </div>
 
     <div class="grid-2">
-      <!-- Lançamento Pizzaria -->
+      <!-- Lançamento Pizzaria com Baixa Automática -->
       <div class="card">
-        <div class="section-title"><span>🍕 Lançar Movimento da Pizzaria</span></div>
+        <div class="section-title"><span>🍕 Lançar Venda ou Gasto</span></div>
         <div class="chip-list">
-          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pedido Pizza Grande 35cm',55)">+ Grande 35cm</button>
-          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pedido Brotinho 25cm',32)">+ Brotinho 25cm</button>
+          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pizza Grande 35cm',55)">+ Grande 35cm</button>
+          <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Pizza Brotinho 25cm',32)">+ Brotinho 25cm</button>
           <button class="chip" onclick="quickPizza('VENDA','Vendas & Pedidos','Combo 10% OFF + Refri',75)">+ Combo</button>
-          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Farinha / Fermento / Óleo','')">- Massa/Insumos</button>
-          <button class="chip" onclick="quickPizza('GASTO','Recheios & Catupiry','Mussarela / Catupiry / Calabresa','')">- Recheios</button>
+          <button class="chip" onclick="quickPizza('GASTO','Insumos & Massa','Compra Insumos / Queijo / Calabresa','')">- Compra Insumos</button>
           <button class="chip" onclick="quickPizza('GASTO','Embalagens & Gás','Caixas 25cm/35cm / Gás','')">- Embalagens/Gás</button>
-          <button class="chip" onclick="quickPizza('GASTO','Entregas & Motoboy','Taxa Entrega / Gasolina Titan','')">- Entrega</button>
+          <button class="chip" onclick="quickPizza('GASTO','Entregas & Motoboy','Taxa Entrega / Gasolina','')">- Entrega</button>
         </div>
 
         <div class="form-grid">
           <div class="field">
             <label>Tipo</label>
-            <select id="pzTipo">
+            <select id="pzTipo" onchange="toggleRecipeSelect()">
               <option value="VENDA">🟢 Entrada (Venda / Pedido)</option>
               <option value="GASTO">🔴 Saída (Gasto / Insumo)</option>
             </select>
@@ -351,8 +377,18 @@
               <option value="Outros">Outros</option>
             </select>
           </div>
+          <div class="field" id="pzRecipeWrap">
+            <label>Baixar Receita do Estoque</label>
+            <select id="pzRecipeId" onchange="onSelectRecipeForSale()">
+              <option value="">-- Não baixar estoque --</option>
+            </select>
+          </div>
+          <div class="field" id="pzQtdWrap">
+            <label>Qtd Pizzas</label>
+            <input type="number" id="pzQtdPizza" min="1" value="1">
+          </div>
           <div class="field">
-            <label>Valor (R$)</label>
+            <label>Valor Total (R$)</label>
             <input type="number" id="pzValor" step="0.50" placeholder="55.00">
           </div>
           <div class="field">
@@ -361,7 +397,7 @@
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>Descrição</label>
-            <input type="text" id="pzDesc" placeholder="Ex: 2 Pizzas Grandes + Entrega Tarumã">
+            <input type="text" id="pzDesc" placeholder="Ex: 1 Calabresa Grande 35cm - Residencial Tarumã">
           </div>
         </div>
         <button class="btn btn-pizza" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addPizzaOp()">Salvar Lançamento</button>
@@ -370,7 +406,7 @@
       <!-- Resumo por Categoria -->
       <div class="card">
         <div class="section-title">
-          <span>📊 Resumo de Gastos por Categoria</span>
+          <span>📊 Gastos por Categoria</span>
           <button class="btn btn-sm" onclick="transferPizzaProfit()">Enviar Lucro p/ 99Pay ↗</button>
         </div>
         <div id="pizzaCatSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -381,13 +417,11 @@
     <div class="card">
       <div class="section-title">
         <span>🧾 Fluxo de Caixa — King Ventura Pizzaria</span>
-        <div style="display:flex; gap:6px;">
-          <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
-            <option value="ALL">Todos</option>
-            <option value="VENDA">Somente Vendas</option>
-            <option value="GASTO">Somente Gastos</option>
-          </select>
-        </div>
+        <select id="filterPizza" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderPizza()">
+          <option value="ALL">Todos</option>
+          <option value="VENDA">Somente Vendas</option>
+          <option value="GASTO">Somente Gastos</option>
+        </select>
       </div>
       <div class="table-wrap">
         <table>
@@ -407,7 +441,120 @@
     </div>
   </div>
 
-  <!-- ================= ABA 2: GESTÃO DE BANCA ================= -->
+  <!-- ================= ABA 2: ESTOQUE & FICHAS TÉCNICAS ================= -->
+  <div id="tab-estoque" class="tab-content">
+    <div id="stockAlertBox" class="alert-box alert-stop"></div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Itens no Estoque</div>
+        <div class="kpi-value mono purple-txt" id="kpiStkTotal">0</div>
+        <div class="kpi-sub">Insumos & embalagens</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Alertas de Reposição</div>
+        <div class="kpi-value mono neg" id="kpiStkLow">0</div>
+        <div class="kpi-sub">Itens acabando ou zerados</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Fichas Técnicas</div>
+        <div class="kpi-value mono" id="kpiStkRecipes">0</div>
+        <div class="kpi-sub">Receitas configuradas</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Capacidade Calabresa G</div>
+        <div class="kpi-value mono pos" id="kpiStkCap">0 un</div>
+        <div class="kpi-sub">Pizzas possíveis hoje</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Cadastrar Novo Insumo -->
+      <div class="card">
+        <div class="section-title"><span>📦 Cadastrar Novo Insumo no Estoque</span></div>
+        <div class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label>Nome do Produto / Ingrediente</label>
+            <input type="text" id="stkNome" placeholder="Ex: Mussarela, Massa Brotinho 25cm, Molho">
+          </div>
+          <div class="field">
+            <label>Unidade</label>
+            <select id="stkUn">
+              <option value="g">Gramas (g)</option>
+              <option value="ml">Mililitros (ml)</option>
+              <option value="un">Unidades (un)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Qtd Atual em Estoque</label>
+            <input type="number" id="stkQtd" step="1" placeholder="2000">
+          </div>
+          <div class="field">
+            <label>Avisar Abaixo de (Mín.)</label>
+            <input type="number" id="stkMin" step="1" placeholder="500">
+          </div>
+        </div>
+        <button class="btn btn-purple" style="width:100%; justify-content:center; margin-top:12px; padding:11px;" onclick="addStockItem()">Adicionar ao Estoque</button>
+      </div>
+
+      <!-- Montar Ficha Técnica (Receita) -->
+      <div class="card">
+        <div class="section-title"><span>📋 Criar Ficha Técnica (Receita por Pizza)</span></div>
+        <div class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label>Nome da Pizza / Tamanho</label>
+            <input type="text" id="recNome" placeholder="Ex: Frango c/ Catupiry Grande 35cm">
+          </div>
+          <div class="field">
+            <label>Preço Venda (R$)</label>
+            <input type="number" id="recPreco" step="0.50" placeholder="58.00">
+          </div>
+        </div>
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <label style="font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:6px;">Adicionar ingredientes desta pizza:</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="recIngSelect" style="flex:2; min-width:140px;"></select>
+            <input type="number" id="recIngQtd" placeholder="Qtd (ex: 250)" style="flex:1; min-width:95px;">
+            <button class="btn btn-purple" type="button" onclick="addIngToDraft()">+ Item</button>
+          </div>
+          <div id="recDraftList" style="margin-top:8px;"></div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px; padding:11px;" onclick="saveRecipe()">Salvar Ficha Técnica</button>
+      </div>
+    </div>
+
+    <!-- Tabela de Estoque Atual -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-title">
+        <span>🏭 Controle de Estoque em Tempo Real</span>
+        <span style="font-size:11px; color:var(--muted);">Use <strong>+ Repor</strong> quando comprar mercadoria</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Insumo</th>
+              <th>Estoque Atual</th>
+              <th>Mínimo Alerta</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Lista de Fichas Técnicas Cadastradas -->
+    <div class="card">
+      <div class="section-title"><span>🍕 Fichas Técnicas Cadastradas (Baixa Automática)</span></div>
+      <div id="recipesListContainer" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= ABA 3: GESTÃO DE BANCA ================= -->
   <div id="tab-banca" class="tab-content">
     <div id="dailyAlert" class="alert-box"></div>
 
@@ -526,7 +673,7 @@
     </div>
   </div>
 
-  <!-- ================= ABA 3: COFRINHO 99PAY ================= -->
+  <!-- ================= ABA 4: COFRINHO 99PAY ================= -->
   <div id="tab-99pay" class="tab-content">
     <div class="kpi-grid">
       <div class="card">
@@ -640,7 +787,7 @@
     </div>
   </div>
 
-  <!-- ================= ABA 4: FIIS & AÇÕES ================= -->
+  <!-- ================= ABA 5: FIIS & AÇÕES ================= -->
   <div id="tab-invest" class="tab-content">
     <div class="kpi-grid">
       <div class="card">
@@ -729,12 +876,45 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'king_ventura_gestao_pro_v4';
+  const STORAGE_KEY = 'king_ventura_gestao_pro_v5';
   const CDI_ANUAL = 0.1365;
+
+  const DEFAULT_STOCK = [
+    { id: 'stk_massa_g', nome: 'Massa Grande 35cm', un: 'un', qtd: 20, min: 5 },
+    { id: 'stk_emb_g', nome: 'Embalagem Grande 35cm', un: 'un', qtd: 25, min: 6 },
+    { id: 'stk_catupiry', nome: 'Catupiry (Borda)', un: 'g', qtd: 3000, min: 600 },
+    { id: 'stk_molho', nome: 'Molho de Tomate', un: 'ml', qtd: 2000, min: 400 },
+    { id: 'stk_mussarela', nome: 'Mussarela', un: 'g', qtd: 5000, min: 1000 },
+    { id: 'stk_calabresa', nome: 'Calabresa', un: 'g', qtd: 4000, min: 800 },
+    { id: 'stk_cebola', nome: 'Cebola', un: 'g', qtd: 2000, min: 400 },
+    { id: 'stk_azeitona', nome: 'Azeitonas', un: 'un', qtd: 100, min: 20 }
+  ];
+
+  const DEFAULT_RECIPES = [
+    {
+      id: 'rec_calabresa_g',
+      nome: 'Calabresa Grande 35cm (c/ Borda)',
+      preco: 55.00,
+      items: [
+        { stockId: 'stk_massa_g', qtd: 1 },
+        { stockId: 'stk_emb_g', qtd: 1 },
+        { stockId: 'stk_catupiry', qtd: 150 },
+        { stockId: 'stk_molho', qtd: 100 },
+        { stockId: 'stk_mussarela', qtd: 250 },
+        { stockId: 'stk_calabresa', qtd: 200 },
+        { stockId: 'stk_cebola', qtd: 100 },
+        { stockId: 'stk_azeitona', qtd: 5 }
+      ]
+    }
+  ];
+
+  let draftRecipeItems = [];
 
   let state = {
     theme: 'dark',
     security: { pin: '', recovery: '' },
+    stock: JSON.parse(JSON.stringify(DEFAULT_STOCK)),
+    recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)),
     pizzaOps: [],
     bancaIni: 100,
     stakePct: 3,
@@ -880,9 +1060,224 @@
     document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
   }
 
+  /* ===== ESTOQUE & FICHAS TÉCNICAS ===== */
+  function addStockItem() {
+    const nome = document.getElementById('stkNome').value.trim();
+    const un = document.getElementById('stkUn').value;
+    const qtd = parseFloat(document.getElementById('stkQtd').value) || 0;
+    const min = parseFloat(document.getElementById('stkMin').value) || 0;
+
+    if (!nome) return alert('Informe o nome do insumo.');
+
+    state.stock.push({
+      id: 'stk_' + Date.now(),
+      nome, un, qtd, min
+    });
+
+    document.getElementById('stkNome').value = '';
+    document.getElementById('stkQtd').value = '';
+    document.getElementById('stkMin').value = '';
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function replenishStock(id) {
+    const item = state.stock.find(s => s.id === id);
+    if (!item) return;
+    const addStr = prompt(`Repor estoque de "${item.nome}" (Atual: ${item.qtd} ${item.un}).\nQuanto deseja SOMAR ao estoque?`);
+    const addVal = parseFloat(addStr);
+    if (!addVal || addVal <= 0) return;
+    item.qtd += addVal;
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function editStockExact(id) {
+    const item = state.stock.find(s => s.id === id);
+    if (!item) return;
+    const newStr = prompt(`Ajustar saldo exato de "${item.nome}" (${item.un}):`, item.qtd);
+    if (newStr === null) return;
+    const val = parseFloat(newStr);
+    if (isNaN(val) || val < 0) return alert('Valor inválido.');
+    item.qtd = val;
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function delStockItem(id) {
+    if (!confirm('Remover este insumo do estoque?')) return;
+    state.stock = state.stock.filter(s => s.id !== id);
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function addIngToDraft() {
+    const stockId = document.getElementById('recIngSelect').value;
+    const qtd = parseFloat(document.getElementById('recIngQtd').value);
+    if (!stockId || !qtd || qtd <= 0) return alert('Selecione o ingrediente e informe a quantidade usada na pizza.');
+    const existing = draftRecipeItems.find(i => i.stockId === stockId);
+    if (existing) existing.qtd += qtd;
+    else draftRecipeItems.push({ stockId, qtd });
+    document.getElementById('recIngQtd').value = '';
+    renderDraftRecipe();
+  }
+
+  function removeDraftIng(idx) {
+    draftRecipeItems.splice(idx, 1);
+    renderDraftRecipe();
+  }
+
+  function renderDraftRecipe() {
+    const box = document.getElementById('recDraftList');
+    box.innerHTML = draftRecipeItems.map((it, idx) => {
+      const stk = state.stock.find(s => s.id === it.stockId);
+      const label = stk ? `${stk.nome}: <strong>${it.qtd} ${stk.un}</strong>` : 'Item removido';
+      return `<div class="recipe-item-row">
+        <span>${label}</span>
+        <button class="btn btn-sm btn-danger" onclick="removeDraftIng(${idx})">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  function saveRecipe() {
+    const nome = document.getElementById('recNome').value.trim();
+    const preco = parseFloat(document.getElementById('recPreco').value) || 0;
+    if (!nome) return alert('Digite o nome da pizza/tamanho.');
+    if (!draftRecipeItems.length) return alert('Adicione pelo menos 1 ingrediente à ficha técnica.');
+
+    state.recipes.push({
+      id: 'rec_' + Date.now(),
+      nome,
+      preco,
+      items: [...draftRecipeItems]
+    });
+
+    document.getElementById('recNome').value = '';
+    document.getElementById('recPreco').value = '';
+    draftRecipeItems = [];
+    renderDraftRecipe();
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function delRecipe(id) {
+    if (!confirm('Excluir esta ficha técnica?')) return;
+    state.recipes = state.recipes.filter(r => r.id !== id);
+    saveState();
+    renderStock();
+    renderPizza();
+  }
+
+  function getLowStockItems() {
+    return state.stock.filter(s => s.qtd <= s.min);
+  }
+
+  function renderStock() {
+    const lowItems = getLowStockItems();
+    const dot = document.getElementById('stockDot');
+    const alertBox = document.getElementById('stockAlertBox');
+
+    if (lowItems.length > 0) {
+      dot.style.display = 'inline-block';
+      alertBox.className = 'alert-box alert-stop show';
+      const names = lowItems.map(i => `<strong>${i.nome}</strong> (${i.qtd}${i.un})`).join(', ');
+      alertBox.innerHTML = `<span>🚨 <strong>Atenção — Estoque Baixo/Acabando:</strong> ${names}</span>`;
+    } else {
+      dot.style.display = 'none';
+      alertBox.className = 'alert-box';
+    }
+
+    document.getElementById('kpiStkTotal').textContent = state.stock.length;
+    document.getElementById('kpiStkLow').textContent = lowItems.length;
+    document.getElementById('kpiStkRecipes').textContent = state.recipes.length;
+
+    // Capacidade baseada na primeira receita
+    let capText = '—';
+    if (state.recipes.length > 0) {
+      const firstRec = state.recipes[0];
+      let minPizzas = Infinity;
+      firstRec.items.forEach(it => {
+        const s = state.stock.find(x => x.id === it.stockId);
+        if (s && it.qtd > 0) {
+          minPizzas = Math.min(minPizzas, Math.floor(s.qtd / it.qtd));
+        }
+      });
+      capText = (minPizzas === Infinity ? 0 : minPizzas) + ' un';
+    }
+    document.getElementById('kpiStkCap').textContent = capText;
+
+    // Select de ingredientes na ficha técnica
+    const sel = document.getElementById('recIngSelect');
+    sel.innerHTML = state.stock.map(s => `<option value="${s.id}">${s.nome} (${s.un})</option>`).join('');
+
+    // Tabela de estoque
+    const tbody = document.getElementById('stockTableBody');
+    tbody.innerHTML = state.stock.length ? state.stock.map(s => {
+      const isZero = s.qtd <= 0;
+      const isLow = s.qtd <= s.min;
+      const badge = isZero ? '<span class="badge b-red">Zerado!</span>' :
+                    isLow ? '<span class="badge b-pend">Acabando</span>' :
+                    '<span class="badge b-green">OK</span>';
+      return `<tr>
+        <td><strong>${s.nome}</strong></td>
+        <td class="mono ${isLow?'neg':'pos'}"><strong>${s.qtd} ${s.un}</strong></td>
+        <td class="mono">${s.min} ${s.un}</td>
+        <td>${badge}</td>
+        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="replenishStock('${s.id}')">+ Repor</button>
+          <button class="btn btn-sm" onclick="editStockExact('${s.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="delStockItem('${s.id}')">🗑️</button>
+        </td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhum insumo cadastrado.</td></tr>';
+
+    // Cards de fichas técnicas
+    const recBox = document.getElementById('recipesListContainer');
+    recBox.innerHTML = state.recipes.length ? state.recipes.map(r => {
+      const ingHtml = r.items.map(it => {
+        const s = state.stock.find(x => x.id === it.stockId);
+        return s ? `<span class="badge b-purple" style="margin:2px;">${s.nome}: ${it.qtd}${s.un}</span>` : '';
+      }).join('');
+      return `
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:8px;">
+            <div>
+              <strong style="font-size:13px;">${r.nome}</strong>
+              <div class="mono pos" style="font-size:12px;">${fmtBRL(r.preco)}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="delRecipe('${r.id}')">🗑️</button>
+          </div>
+          <div>${ingHtml}</div>
+        </div>
+      `;
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhuma ficha técnica criada ainda.</p>';
+  }
+
   /* ===== PIZZARIA DELIVERY ===== */
+  function toggleRecipeSelect() {
+    const isVenda = document.getElementById('pzTipo').value === 'VENDA';
+    document.getElementById('pzRecipeWrap').style.display = isVenda ? 'flex' : 'none';
+    document.getElementById('pzQtdWrap').style.display = isVenda ? 'flex' : 'none';
+  }
+
+  function onSelectRecipeForSale() {
+    const recId = document.getElementById('pzRecipeId').value;
+    const rec = state.recipes.find(r => r.id === recId);
+    const qtd = parseInt(document.getElementById('pzQtdPizza').value) || 1;
+    if (rec) {
+      if (rec.preco > 0) document.getElementById('pzValor').value = (rec.preco * qtd).toFixed(2);
+      document.getElementById('pzDesc').value = `${qtd}x ${rec.nome}`;
+    }
+  }
+
   function quickPizza(tipo, cat, desc, valor) {
     document.getElementById('pzTipo').value = tipo;
+    toggleRecipeSelect();
     document.getElementById('pzCat').value = cat;
     document.getElementById('pzDesc').value = desc;
     document.getElementById('pzValor').value = valor;
@@ -895,19 +1290,49 @@
     const valor = parseFloat(document.getElementById('pzValor').value);
     const data = document.getElementById('pzData').value || new Date().toISOString().slice(0, 10);
     const desc = document.getElementById('pzDesc').value.trim() || cat;
+    const recipeId = tipo === 'VENDA' ? document.getElementById('pzRecipeId').value : '';
+    const qtdPizza = parseInt(document.getElementById('pzQtdPizza').value) || 1;
 
     if (!valor || valor <= 0) return alert('Informe um valor válido.');
 
-    state.pizzaOps.unshift({ id: Date.now(), tipo, cat, valor, data, desc });
+    let deducted = [];
+    if (tipo === 'VENDA' && recipeId) {
+      const rec = state.recipes.find(r => r.id === recipeId);
+      if (rec) {
+        rec.items.forEach(it => {
+          const stk = state.stock.find(s => s.id === it.stockId);
+          if (stk) {
+            const totalUsed = it.qtd * qtdPizza;
+            stk.qtd = Math.max(0, +(stk.qtd - totalUsed).toFixed(2));
+            deducted.push({ stockId: stk.id, qtd: totalUsed });
+          }
+        });
+      }
+    }
+
+    state.pizzaOps.unshift({ id: Date.now(), tipo, cat, valor, data, desc, deducted });
     document.getElementById('pzValor').value = '';
     document.getElementById('pzDesc').value = '';
+    document.getElementById('pzRecipeId').value = '';
+    document.getElementById('pzQtdPizza').value = 1;
     saveState();
+    renderStock();
     renderPizza();
   }
 
   function delPizzaOp(id) {
+    const op = state.pizzaOps.find(x => x.id === id);
+    if (op && op.deducted && op.deducted.length) {
+      if (confirm('Esta venda descontou ingredientes do estoque. Deseja DEVOLVER esses ingredientes ao estoque ao excluir?')) {
+        op.deducted.forEach(d => {
+          const stk = state.stock.find(s => s.id === d.stockId);
+          if (stk) stk.qtd = +(stk.qtd + d.qtd).toFixed(2);
+        });
+      }
+    }
     state.pizzaOps = state.pizzaOps.filter(x => x.id !== id);
     saveState();
+    renderStock();
     renderPizza();
   }
 
@@ -933,6 +1358,26 @@
   }
 
   function renderPizza() {
+    // Atualiza select de receitas na venda
+    const recSel = document.getElementById('pzRecipeId');
+    const curVal = recSel.value;
+    recSel.innerHTML = '<option value="">-- Não baixar estoque --</option>' +
+      state.recipes.map(r => `<option value="${r.id}">${r.nome} (${fmtBRL(r.preco)})</option>`).join('');
+    recSel.value = curVal;
+
+    // Alerta de estoque baixo na aba pizzaria
+    const lowItems = getLowStockItems();
+    const pzBanner = document.getElementById('pizzaStockBanner');
+    if (lowItems.length > 0) {
+      pzBanner.className = 'alert-box alert-stop show';
+      pzBanner.innerHTML = `
+        <span>⚠️ <strong>Estoque baixo (${lowItems.length} item(ns)):</strong> ${lowItems.map(i => `${i.nome} (${i.qtd}${i.un})`).join(', ')}</span>
+        <button class="btn btn-sm btn-danger" onclick="switchTab('estoque')">Ver Estoque →</button>
+      `;
+    } else {
+      pzBanner.className = 'alert-box';
+    }
+
     let vendas = 0, gastos = 0, qtdVendas = 0, qtdGastos = 0;
     const catMap = {};
 
@@ -962,7 +1407,6 @@
     document.getElementById('kpiPizzaMargem').textContent = `Margem líquida: ${margem.toFixed(1)}%`;
     document.getElementById('kpiPizzaTicket').textContent = fmtBRL(ticket);
 
-    // Resumo categorias
     const catDiv = document.getElementById('pizzaCatSummary');
     const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
     catDiv.innerHTML = cats.length ? cats.map(([c, v]) => {
@@ -977,7 +1421,7 @@
             <div class="progress-fill" style="width:${pct}%; background:var(--pizza);"></div>
           </div>
         </div>`;
-    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhum gasto registrado ainda. Use os botões rápidos ao lado para lançar insumos, embalagens ou entregas.</p>';
+    }).join('') : '<p style="font-size:12px; color:var(--muted);">Nenhum gasto registrado ainda. Use os atalhos ao lado para lançar vendas ou compras.</p>';
 
     const filter = document.getElementById('filterPizza').value;
     const list = state.pizzaOps.filter(o => filter === 'ALL' || o.tipo === filter);
@@ -987,7 +1431,7 @@
         <td>${fmtISODate(o.data)}</td>
         <td><span class="badge ${o.tipo==='VENDA'?'b-green':'b-red'}">${o.tipo==='VENDA'?'Venda':'Gasto'}</span></td>
         <td><span class="badge b-pizza">${o.cat}</span></td>
-        <td><strong>${o.desc}</strong></td>
+        <td><strong>${o.desc}</strong> ${o.deducted && o.deducted.length ? '<span class="badge b-purple">Estoque -</span>' : ''}</td>
         <td class="mono ${o.tipo==='VENDA'?'pos':'neg'}">${o.tipo==='VENDA'?'+':'-'} ${fmtBRL(o.valor)}</td>
         <td><button class="btn btn-sm btn-danger" onclick="delPizzaOp(${o.id})">🗑️</button></td>
       </tr>
@@ -1309,6 +1753,7 @@
   }
 
   function renderAll() {
+    renderStock();
     renderPizza();
     renderBanca();
     render99Pay();
